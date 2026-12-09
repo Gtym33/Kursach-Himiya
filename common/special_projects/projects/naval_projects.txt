@@ -3762,3 +3762,206 @@ specialization = specialization_naval
 
 }
 
+
+sp_naval_submarine_carrier = {
+specialization = specialization_naval
+
+	project_tags = sp_tag_submarine
+
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 2
+			ROOT = { 
+				original_tag = JAP
+				is_reactionary_country = yes
+			}
+		}
+	}
+
+	allowed = {
+		has_dlc = "No Compromise, No Surrender"
+	}
+
+	available = {
+		FROM = {
+			if = {
+				limit = { 
+					has_dlc = "Man the Guns"
+				}
+			has_tech = basic_ship_hull_carrier
+			has_tech = improved_ship_hull_submarine				
+			}
+			else = {
+				has_tech = basic_carrier
+				has_tech = improved_submarine
+			}
+		}
+	}
+
+	resource_cost = {
+		resources = { 
+			steel = 12
+			chromium = 6
+		}
+	}
+
+	breakthrough_cost = {
+		specialization_naval = 2
+	}
+	
+	complexity = sp_complexity.large
+	prototype_time = sp_time.prototype.medium
+	project_output = {
+		country_effects = {
+			if = {
+				limit = {
+					original_tag = JAP
+					is_special_project_completed = sp:sp_naval_anechoic_tiles
+				}
+				add_design_template_bonus = {
+					name = sp_naval_submarine_carrier_free_design
+					uses = 1
+					cost_factor = 0.25
+					equipment = ship_hull_carrier_submarine
+				}
+				create_equipment_variant = {
+					name = "Sentoku Class"
+					type = ship_hull_carrier_submarine
+					name_group = JAP_SS_HISTORICAL
+					parent_version = 0
+					allow_without_tech = yes #Makes no difference since focus grants appropriate tech (above), but it improves tooltip
+					modules = {
+						fixed_ship_torpedo_slot = ship_torpedo_sub_4
+						fixed_ship_engine_slot = sub_ship_engine_2
+						rear_1_custom_slot = ship_submarine_deck_space
+						mid_1_custom_slot = ship_anechoic_tile
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					original_tag = JAP
+					NOT = { is_special_project_completed = sp:sp_naval_anechoic_tiles }
+				}
+				add_design_template_bonus = {
+					name = sp_naval_submarine_carrier_free_design
+					uses = 1
+					cost_factor = 0.25
+					equipment = ship_hull_carrier_submarine
+				}
+				create_equipment_variant = {
+					name = "Sentoku Class"
+					type = ship_hull_carrier_submarine
+					name_group = JAP_SS_HISTORICAL
+					parent_version = 0
+					allow_without_tech = yes #Makes no difference since focus grants appropriate tech (above), but it improves tooltip
+					modules = {
+						fixed_ship_torpedo_slot = ship_torpedo_sub_4
+						fixed_ship_engine_slot = sub_ship_engine_1
+						rear_1_custom_slot = ship_submarine_deck_space
+					}
+				}
+			}
+			else = {
+				add_design_template_bonus = {
+					name = sp_naval_submarine_carrier_free_design
+					uses = 1
+					cost_factor = 1
+					equipment = ship_hull_carrier_submarine
+				}
+			}
+		}
+
+		enable_equipments = {
+			ship_hull_carrier_submarine
+		}
+
+		enable_equipment_modules = {
+			 ship_submarine_deck_space
+		}
+
+		enable_subunits = { 
+			
+		}
+	}
+	generic_prototype_rewards = {
+		sp_naval_generic_reward_scientist_xp_1
+		sp_naval_generic_reward_scientist_xp_2
+		sp_naval_generic_reward_scientist_xp_3
+		sp_naval_generic_reward_navy_xp_1
+		sp_naval_generic_reward_navy_xp_2
+		sp_naval_generic_reward_navy_xp_3
+		sp_naval_generic_reward_major_progress_1
+		sp_naval_generic_reward_major_progress_2
+		sp_naval_generic_reward_major_progress_3
+		sp_naval_generic_reward_test_failure_1
+		sp_naval_generic_reward_test_failure_2
+		sp_naval_generic_reward_test_failure_3			
+	}
+
+	unique_prototype_rewards = {
+		sp_naval_submarine_carrier_unique_reward_a = {
+			fire_only_once = yes
+
+			threshold = {
+				min = 40
+				max = 90
+			}
+
+			weight = {
+				base = 100
+			}
+
+			option = {
+				token = sp_naval_submarine_carrier_preference_a
+
+				iteration_output = {
+					country_effects = {
+						add_equipment_bonus = {
+							name = sp_naval_submarine_carrier_eq_bonus_range
+							bonus = {
+								ship_hull_carrier_submarine = {
+									naval_range = 0.1
+									sub_visibility = 0.05
+								}
+							}
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_submarine_carrier_preference_b
+				default = yes
+				iteration_output = {
+					country_effects = {
+						add_equipment_bonus = {
+							name = sp_naval_submarine_carrier_eq_bonus_strength
+							bonus = {
+								ship_hull_carrier_submarine = {
+									max_strength = 0.05
+									naval_weather_penalty_factor = -0.1
+								}
+							}
+						}
+					}
+				}
+			}
+			option = {
+				token = sp_naval_submarine_carrier_preference_c
+				iteration_output = {
+					country_effects = {
+						add_equipment_bonus = {
+							name = sp_naval_submarine_carrier_eq_bonus_stealth
+							bonus = {
+								ship_hull_carrier_submarine = {
+									sub_visibility = -0.1
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}	
+}
