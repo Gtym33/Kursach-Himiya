@@ -1,1 +1,46 @@
-﻿
+﻿# The rest of the WTT border conflict chain is disabled in this mod
+# (common/decisions/WTT_border_conflicts.txt is emptied), but
+# SIB_border_conflict in common/decisions/npt_SIB.txt still points its
+# on_win at the generic attacker-win handler, so that handler is kept here.
+add_namespace = wtt_border_conflict_won_attacker
+
+country_event = {
+	id = wtt_border_conflict_won_attacker.1
+	title = wtt_border_conflict_won_attacker.1.t
+	desc = wtt_border_conflict_won_attacker.1.desc
+	
+	picture = GFX_report_event_chinese_soldiers_city_ruin
+
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = our_country
+		FROM = { save_event_target_as = our_state }
+		FROM.FROM = { save_event_target_as = their_country }
+		FROM.FROM.FROM = { save_event_target_as = their_state }
+	}
+	
+	option = {
+		name = wtt_border_conflict_won_attacker.1.a
+		add_political_power = 100
+		if = {
+			limit = {
+				check_variable = {
+					FROM.FROM.num_owned_states > 1
+				}
+				FROM.FROM = {
+					any_owned_state = {
+						NOT = {
+							state = FROM.FROM.FROM
+						}
+						impassable = no
+					}
+				}
+			}
+			transfer_state = FROM.FROM.FROM
+		}
+		else = {
+			FROM.FROM = { ROOT = { annex_country = { target = PREV } } }
+		}
+	}	
+}
