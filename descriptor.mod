@@ -9,7 +9,7 @@ tags={
 	"Technologies"
 }
 picture="thumbnail.png"
-version="1.19.*"
-supported_version="1.19.*"
+version="1.20.*"
+supported_version="1.20.*"
 replace_path = "gfx/loadingscreens"
 replace_path = "history/countries"
