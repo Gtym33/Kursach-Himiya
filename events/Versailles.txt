@@ -568,6 +568,199 @@ country_event = {
 	}
 }
 
+# Возрождение русофильства в Болгарии (Болгария)
+country_event = {
+	id = petrograd_war_conference_Entente.21
+	title = petrograd_war_conference_Entente.21.t
+	desc = petrograd_war_conference_Entente.21.desc
+	picture = GFX_report_event_bul_new_government
+
+	trigger = {
+		tag = BUL
+		has_global_flag = WWI_BUL_HAS_CAPITULATED
+		NOT = { any_other_country = { original_tag = BUL has_war_with = ROOT } }
+		RUS = { has_country_flag = european_peace_conference_member has_character = BUL_Radko_Ruskov_Dimitriev }
+	}
+
+	mean_time_to_happen = {
+		days = 21
+	}
+
+	fire_only_once = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.21.a # Россия, помоги!
+		add_political_power = -15
+		set_country_flag = BUL_rusofily_pravitelstvo
+		RUS = { country_event = petrograd_war_conference_Entente.22 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.21.b # Лучше уж без русских...
+		trigger = {
+			NOT = { has_country_leader = { name = "Aleksandar Malinov" ruling_only = yes } }
+		}
+		RUS = { country_event = petrograd_war_conference_Entente.22 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+}
+
+# Обращение болгарских русофилов (Россия)
+country_event = {
+	id = petrograd_war_conference_Entente.22
+	title = petrograd_war_conference_Entente.22.t
+	desc = {
+		text = petrograd_war_conference_Entente.22.desc
+		trigger = { BUL = { has_country_flag = BUL_rusofily_pravitelstvo } }
+	}
+	desc = {
+		text = petrograd_war_conference_Entente.22.desc_1
+		trigger = { NOT = { BUL = { has_country_flag = BUL_rusofily_pravitelstvo } } }
+	}
+	picture = GFX_report_event_bul_bzns_meeting
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.22.a # Болгария должна подчиниться
+		trigger = { FROM = { has_country_flag = BUL_rusofily_pravitelstvo } }
+		add_political_power = -50
+		FROM = { country_event = petrograd_war_conference_Entente.25 clr_country_flag = BUL_rusofily_pravitelstvo }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.22.b # Мы поддержим русофилов внутри страны, но не более
+		add_political_power = -30
+		FROM = { country_event = petrograd_war_conference_Entente.24 clr_country_flag = BUL_rusofily_pravitelstvo }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.22.c # Где были русофилы, когда лилась сербская кровь?
+		FROM = { country_event = petrograd_war_conference_Entente.23 clr_country_flag = BUL_rusofily_pravitelstvo }
+		ai_chance = {
+			factor = 1
+		}
+	}
+}
+
+# Россия игнорирует русофилов (Болгария)
+country_event = {
+	id = petrograd_war_conference_Entente.23
+	title = petrograd_war_conference_Entente.23.t
+	desc = petrograd_war_conference_Entente.23.desc
+	picture = GFX_report_event_bul_bzns_meeting
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.23.a # Увы, русофилы, не ваш день
+		add_popularity = { ideology = social_liberalism popularity = -0.05 }
+		reverse_add_opinion_modifier = { target = RUS modifier = BUL_refusal_to_support_rusofiles }
+	}
+}
+
+# Русские поддерживают русофилов (Болгария)
+country_event = {
+	id = petrograd_war_conference_Entente.24
+	title = petrograd_war_conference_Entente.24.t
+	desc = petrograd_war_conference_Entente.24.desc
+	picture = GFX_report_event_bul_constitutional_reform
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.24.a # Болгария служила немцам, теперь любит русских
+		if = {
+			limit = { FROM = { has_government = social_liberalism } }
+			add_popularity = { ideology = social_liberalism popularity = 0.09 }
+			else = {
+				add_popularity = { ideology = social_liberalism popularity = 0.05 }
+				add_popularity = { ideology = FROM popularity = 0.05 }
+			}
+		}
+		reverse_add_opinion_modifier = { target = FROM modifier = BUL_support_rusofiles }
+	}
+}
+
+# Россия идёт на вмешательство (Болгария)
+country_event = {
+	id = petrograd_war_conference_Entente.25
+	title = petrograd_war_conference_Entente.25.t
+	desc = petrograd_war_conference_Entente.25.desc
+	picture = GFX_report_event_bul_weapon_request
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.25.a # Выбирать не из чего
+		FROM = { country_event = petrograd_war_conference_Entente.27 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.25.b # Кажется, русофильство переоценено
+		FROM = { country_event = petrograd_war_conference_Entente.26 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+}
+
+# Отказ Болгарии в покорности (Россия)
+country_event = {
+	id = petrograd_war_conference_Entente.26
+	title = petrograd_war_conference_Entente.26.t
+	desc = petrograd_war_conference_Entente.26.desc
+	picture = GFX_report_event_bul_new_government
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.26.a # Болгария — самый бесполезный союзник
+		add_political_power = -40
+	}
+}
+
+# Покорность Болгарии (Россия)
+country_event = {
+	id = petrograd_war_conference_Entente.27
+	title = petrograd_war_conference_Entente.27.t
+	desc = petrograd_war_conference_Entente.27.desc
+	picture = GFX_report_event_bul_bzns_meeting
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.27.a # Кажется, мы теперь главные в Болгарии
+		ROOT = { FROM = { subjecting_script_with_transfer_parties_supervised_state = yes } }
+		hidden_effect = {
+			if = {
+				limit = { has_character = BUL_Radko_Ruskov_Dimitriev }
+				BUL_Radko_Ruskov_Dimitriev = { set_nationality = FROM }
+			}
+			if = {
+				limit = { REB = { has_character = BUL_Radko_Ruskov_Dimitriev } }
+				REB = { BUL_Radko_Ruskov_Dimitriev = { set_nationality = FROM } }
+			}
+			if = {
+				limit = { FROM = { has_character = BUL_Radko_Ruskov_Dimitriev } }
+				BUL_Radko_Ruskov_Dimitriev = { promote_leader = yes }
+				FROM = { add_ideas = Radko_Ruskov_Dimitriev_army_chief }
+			}
+			news_event = { id = news_versailles.18 hours = 1 }
+		}
+	}
+}
+
 
 
 
@@ -6619,6 +6812,10 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 2
+			modifier = {
+				factor = 0
+				has_subject = BUL
+			}
 		}
 	}
 	option = { #Мы не станем нарушать обязательств
@@ -6777,11 +6974,8 @@ country_event = {
 		ai_chance = {
 			factor = 3
 			modifier = {
-				factor = 10
-				OR = {
-					original_tag = ROM
-					original_tag = SER
-				}
+				factor = 0
+				has_subject = BUL
 			}
 		}
 	}
@@ -7067,11 +7261,8 @@ country_event = {
 		ai_chance = {
 			factor = 1
 			modifier = {
-				factor = 10
-				OR = {
-					original_tag = GRR
-					original_tag = GRE
-				}
+				factor = 0
+				has_subject = BUL
 			}
 		}
 	}
@@ -7341,8 +7532,8 @@ country_event = {
 		ai_chance = {
 			factor = 3
 			modifier = {
-				factor = 10
-				original_tag = SER
+				factor = 0
+				has_subject = BUL
 			}
 		}
 	}
@@ -7707,8 +7898,8 @@ country_event = {
 		ai_chance = {
 			factor = 3
 			modifier = {
-				factor = 10
-				original_tag = SER
+				factor = 0
+				has_subject = BUL
 			}
 		}
 	}
