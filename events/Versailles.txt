@@ -47,7 +47,7 @@ country_event = {
 		}
 	}
 	option = {
-		trigger = { always = no NOT = { has_idea = RUS_1917_tsarist_defense_focus } } #Механ на поддержку пока не сделан
+		trigger = { NOT = { has_idea = RUS_1917_tsarist_defense_focus } }
 		name = petrograd_war_conference_Entente.2.b # Сначала помощь - потом наступление
 		set_variable = { global.petrograd_war_conference_vote_support_RUS = 0 }
 		set_variable = { global.petrograd_war_conference_vote_not_support_RUS = 0 }
@@ -107,7 +107,8 @@ country_event = {
 		add_war_support = 0.04
 		if = {
 			limit = { tag = FRA }
-			country_event = petrograd_war_conference_Entente.8 #Секретный договор с Россией
+			country_event = { id = petrograd_war_conference_Entente.8 days = 5 } #Секретный договор с Россией
+			country_event = { id = petrograd_war_conference_Entente.31 days = 49 } #Генеральное наступление на Западе
 		}
 	}
 }
@@ -123,6 +124,10 @@ country_event = {
 	
 	option = {
 		name = petrograd_war_conference_Entente.4.a #Всё необходимое и так направлено в Россию!
+		if = {
+			limit = { tag = FRA }
+			country_event = { id = petrograd_war_conference_Entente.31 days = 49 } #Генеральное наступление на Западе
+		}
 		add_to_variable = { global.petrograd_war_conference_vote_not_support_RUS = 1 }
 		if = {
 			limit = {
@@ -141,7 +146,20 @@ country_event = {
 							}
 						}
 					}
-					RUS = { country_event = { id = petrograd_war_conference_Entente.6 days = 1 } } #Союзная поддержка наступления 
+					set_global_flag = allied_supply_rus_start
+					every_country = {
+						limit = {
+							OR = {
+								has_country_flag = petrograd_war_conference_member
+								tag = RUS
+							}
+						}
+						if = {
+							limit = { has_country_flag = petrograd_war_conference_vote_support_RUS }
+							set_country_flag = petrograd_war_conference_support_RUS_supply
+						}
+						country_event = { id = petrograd_war_conference_Entente.6 days = 1 } #Союзная поддержка наступления
+					}
 					else = {
 						RUS = { country_event = { id = petrograd_war_conference_Entente.5 days = 1 } } # Отказ в поддержке наступления
 					}
@@ -172,7 +190,8 @@ country_event = {
 		name = petrograd_war_conference_Entente.4.b #Программа помощи русским должна быть расширена
 		if = {
 			limit = { tag = FRA }
-			country_event = petrograd_war_conference_Entente.8 #Секретный договор с Россией
+			country_event = { id = petrograd_war_conference_Entente.8 days = 5 } #Секретный договор с Россией
+			country_event = { id = petrograd_war_conference_Entente.31 days = 49 } #Генеральное наступление на Западе
 		}
 		add_to_variable = { global.petrograd_war_conference_vote_support_RUS = 1 }
 		if = {
@@ -192,7 +211,20 @@ country_event = {
 							}
 						}
 					}
-					RUS = { country_event = { id = petrograd_war_conference_Entente.6 days = 1 } } #Союзная поддержка наступления 
+					set_global_flag = allied_supply_rus_start
+					every_country = {
+						limit = {
+							OR = {
+								has_country_flag = petrograd_war_conference_member
+								tag = RUS
+							}
+						}
+						if = {
+							limit = { has_country_flag = petrograd_war_conference_vote_support_RUS }
+							set_country_flag = petrograd_war_conference_support_RUS_supply
+						}
+						country_event = { id = petrograd_war_conference_Entente.6 days = 1 } #Союзная поддержка наступления
+					}
 					else = {
 						RUS = { country_event = { id = petrograd_war_conference_Entente.5 days = 1 } } # Отказ в поддержке наступления
 					}
@@ -243,19 +275,44 @@ country_event = {
 		}
 	}
 }
-# Союзная поддержка наступления (Россия)
+# Союзная поддержка наступления/Русские получат снабжение (Россия/остальные)
 country_event = {
 	id = petrograd_war_conference_Entente.6
-	title = petrograd_war_conference_Entente.6.t
-	desc = petrograd_war_conference_Entente.6.desc
+	title = {
+		text = petrograd_war_conference_Entente.6.t # Союзная поддержка наступления
+		trigger = { tag = RUS }
+	}
+	title = {
+		text = petrograd_war_conference_Entente.6.t_1 # Русские получат снабжение
+		trigger = { NOT = { tag = RUS } }
+	}
+	desc = {
+		text = petrograd_war_conference_Entente.6.desc
+		trigger = { tag = RUS }
+	}
+	desc = {
+		text = petrograd_war_conference_Entente.6.desc_1
+		trigger = { NOT = { tag = RUS } }
+	}
 	picture = GFX_report_event_allied_agreement_reports
 
 	is_triggered_only = yes
 	
 	option = {
+		trigger = { tag = RUS }
 		name = petrograd_war_conference_Entente.6.a
 		add_political_power = 10
-		# механ поддержки сделать
+		custom_effect_tooltip = petrograd_war_conference_Entente_6_tt
+	}
+
+	option = {
+		trigger = { NOT = { tag = RUS } }
+		name = petrograd_war_conference_Entente.6.b
+		if = {
+			limit = { OR = { tag = ENG tag = FRA } }
+			set_country_flag = allied_supply_rus_support
+			custom_effect_tooltip = petrograd_war_conference_Entente_6_tt
+		}
 	}
 }
 
@@ -764,6 +821,129 @@ country_event = {
 }
 
 
+
+
+# Генеральное наступление на Западе (Франция)
+country_event = {
+	id = petrograd_war_conference_Entente.31
+	title = petrograd_war_conference_Entente.31.t
+	desc = petrograd_war_conference_Entente.31.desc
+	picture = GFX_report_event_french_british_officers
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.31.a # Время раздавить бошей!
+		add_timed_idea = {
+			idea = FRA_spring_offensive
+			days = 49
+		}
+		if = {
+			limit = { has_idea = Henri_Petain_army_chief }
+			remove_ideas = Henri_Petain_army_chief
+		}
+		if = {
+			limit = {
+				has_character = FRA_Robert_Nivelle
+				FRA_Robert_Nivelle = { NOT = { has_character_flag = dismissed_flag } }
+			}
+			add_ideas = Robert_Nivelle_army_chief
+		}
+		news_event = { id = news_versailles.20 hours = 1 }
+		country_event = { id = petrograd_war_conference_Entente.32 days = 21 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.31.b # Остановите авантюру. Лучше развалить кабинет, чем армию
+		add_political_power = -100
+		add_popularity = { ideology = ROOT popularity = -0.05 }
+		add_stability = -0.05
+		if = {
+			limit = { has_idea = Robert_Nivelle_army_chief }
+			remove_ideas = Robert_Nivelle_army_chief
+		}
+		if = {
+			limit = {
+				has_character = FRA_Henri_Petain
+				FRA_Henri_Petain = { NOT = { has_character_flag = dismissed_flag } }
+			}
+			add_ideas = Henri_Petain_army_chief
+		}
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Бойня Нивеля (Франция)
+country_event = {
+	id = petrograd_war_conference_Entente.32
+	title = petrograd_war_conference_Entente.32.t
+	desc = petrograd_war_conference_Entente.32.desc
+	picture = GFX_report_event_generic_battle
+
+	trigger = {
+		OR = {
+			NOT = { has_full_control_of_state = 785 }
+			NOT = { has_full_control_of_state = 1247 }
+			NOT = { has_full_control_of_state = 1246 }
+			NOT = { has_full_control_of_state = 1243 }
+		}
+	}
+
+	is_triggered_only = yes
+
+	option = {
+		name = petrograd_war_conference_Entente.32.a # Генерал Петен сменит Нивеля и наведёт порядок
+		if = {
+			limit = { has_idea = Robert_Nivelle_army_chief }
+			remove_ideas = Robert_Nivelle_army_chief
+		}
+		if = {
+			limit = {
+				has_character = FRA_Henri_Petain
+				FRA_Henri_Petain = { NOT = { has_character_flag = dismissed_flag } }
+			}
+			add_ideas = Henri_Petain_army_chief
+		}
+		if = {
+			limit = { has_idea = FRA_spring_offensive }
+			remove_ideas = FRA_spring_offensive
+		}
+		add_timed_idea = {
+			idea = FRA_army_mutiny_level_1
+			days = 14
+		}
+		add_political_power = -50
+		news_event = { id = news_versailles.21 hours = 1 }
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		name = petrograd_war_conference_Entente.32.b # Правительство не подчиняется бунтовщикам
+		add_ideas = FRA_large_army_mutinies
+		add_war_support = -0.20
+		add_stability = -0.10
+		add_popularity = { ideology = authoritarism popularity = 0.05 }
+		add_popularity = { ideology = radical_socialism popularity = 0.05 }
+		add_political_power = 40
+		news_event = { id = news_versailles.21 hours = 1 }
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
 
 
 add_namespace = secret_diplomacy_Entente
@@ -1379,12 +1559,12 @@ country_event = {
 		text = secret_diplomacy_Entente.13.t_1
 		trigger = {
 			NOT = {
-				AND = {
-					tag = RAJ
-					has_autonomy_state = autonomy_colony
-				}
 				has_autonomy_state = autonomy_dominion
 				has_autonomy_state = autonomy_associated_dominion
+			}
+			OR = {
+				NOT = { tag = RAJ }
+				NOT = { has_autonomy_state = autonomy_colony }
 			}
 		}
 	}
@@ -1405,12 +1585,12 @@ country_event = {
 		text = secret_diplomacy_Entente.13.desc_1
 		trigger = {
 			NOT = {
-				AND = {
-					tag = RAJ
-					has_autonomy_state = autonomy_colony
-				}
 				has_autonomy_state = autonomy_dominion
 				has_autonomy_state = autonomy_associated_dominion
+			}
+			OR = {
+				NOT = { tag = RAJ }
+				NOT = { has_autonomy_state = autonomy_colony }
 			}
 		}
 	}
@@ -1440,12 +1620,12 @@ country_event = {
 	option = {
 		trigger = {
 			NOT = {
-				AND = {
-					tag = RAJ
-					has_autonomy_state = autonomy_colony
-				}
 				has_autonomy_state = autonomy_dominion
 				has_autonomy_state = autonomy_associated_dominion
+			}
+			OR = {
+				NOT = { tag = RAJ }
+				NOT = { has_autonomy_state = autonomy_colony }
 			}
 		}
 		name = secret_diplomacy_Entente.13.b #Приветствуем страны-победительницы
@@ -1506,12 +1686,12 @@ country_event = {
 		text = secret_diplomacy_Entente.14.desc_1
 		trigger = {
 			NOT = {
-				AND = {
-					tag = RAJ
-					has_autonomy_state = autonomy_colony
-				}
 				has_autonomy_state = autonomy_dominion
 				has_autonomy_state = autonomy_associated_dominion
+			}
+			OR = {
+				NOT = { tag = RAJ }
+				NOT = { has_autonomy_state = autonomy_colony }
 			}
 		}
 	}
@@ -1562,12 +1742,12 @@ country_event = {
 	option = {
 		trigger = {
 			NOT = {
-				AND = {
-					tag = RAJ
-					has_autonomy_state = autonomy_colony
-				}
 				has_autonomy_state = autonomy_dominion
 				has_autonomy_state = autonomy_associated_dominion
+			}
+			OR = {
+				NOT = { tag = RAJ }
+				NOT = { has_autonomy_state = autonomy_colony }
 			}
 		}
 		name = secret_diplomacy_Entente.14.c #Пока что главенствовать будет Лондон
@@ -3125,10 +3305,16 @@ country_event = {
 				country_event = { id = versailles.31 days = 7 } #Раздел Германии
 			}
 		}
-		#if = {
-		#	limit = { has_global_flag = WWI_TUR_HAS_CAPITULATED tag = RUS NOT = { owns_state = 1403 owns_state = 1402 owns_state = 1405 owns_state = 949 owns_state = 797 } }
-		#	country_event = { id = versailles.9 days = 14 } #Претензии на Царьград
-		#}
+		if = {
+			limit = {
+				has_global_flag = WWI_TUR_HAS_CAPITULATED
+				tag = RUS
+				NOT = { owns_state = 1403 owns_state = 1402 owns_state = 1405 owns_state = 949 owns_state = 797 }
+				NOT = { has_country_flag = RUS_Oktober_revolution_fired }
+				NOT = { has_government = radical_socialism has_government = communism }
+			}
+			country_event = { id = versailles.9 days = 14 } #Претензии на Царьград
+		}
 	}
 }
 
@@ -3146,42 +3332,65 @@ country_event = {
 		set_country_flag = european_peace_conference_africa_mandate_vote_yes
 		custom_effect_tooltip = versailles_vote_tt
 		if = {
-			limit = { is_in_faction_with = ENG }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
 			custom_effect_tooltip = versailles_tt_TZN_ENG
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = BEL } is_in_faction_with = ENG }
+			limit = {
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = BEL } }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+			}
 			custom_effect_tooltip = versailles_tt_RWA_BRD_ENG
 			else = {
 				custom_effect_tooltip = versailles_tt_RWA_BRD_BEL
 			}
 		}
 		if = {
-			limit = { is_in_faction_with = ENG is_in_faction_with = FRA }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+			}
 			custom_effect_tooltip = versailles_tt_TOG
 			custom_effect_tooltip = versailles_tt_CMR
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = ENG } is_in_faction_with = FRA }
+			limit = {
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+			}
 			custom_effect_tooltip = versailles_tt_TOG_FRA
 			custom_effect_tooltip = versailles_tt_CMR_FRA
 		}
 		if = {
-			limit = { is_in_faction_with = ENG NOT = { is_in_faction_with = FRA } }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
+			}
 			custom_effect_tooltip = versailles_tt_TOG_ENG
 			custom_effect_tooltip = versailles_tt_CMR_ENG
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = ENG is_in_faction_with = FRA } }
+			limit = {
+				NOT = {
+					any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+					any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+				}
+			}
 			custom_effect_tooltip = versailles_tt_TOG_POR
 			custom_effect_tooltip = versailles_tt_CMR_BEL
 		}
 		if = {
-			limit = { is_in_faction_with = ENG is_in_faction_with = SAF }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF }
+			}
 			effect_tooltip = { SAF = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 } }
 		}
 		if = {
-			limit = { is_in_faction_with = ENG NOT = { is_in_faction_with = SAF } }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF } }
+			}
 			effect_tooltip = { ENG = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 } }
 		}
 		hidden_effect = {
@@ -3217,40 +3426,65 @@ country_event = {
 		set_country_flag = european_peace_conference_africa_mandate_vote_no
 		custom_effect_tooltip = versailles_vote_tt
 		if = {
-			limit = { is_in_faction_with = ENG }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+			}
 			effect_tooltip = { ENG = { transfer_state = 546 } }
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = BEL } is_in_faction_with = ENG }
+			limit = {
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = BEL } }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+			}
 			effect_tooltip = { ENG = { transfer_state = 768 transfer_state = 769 } }
 			else = {
 				effect_tooltip = { BEL = { transfer_state = 768 transfer_state = 769 } }
 			}
 		}
 		if = {
-			limit = { is_in_faction_with = ENG is_in_faction_with = FRA }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+			}
 			effect_tooltip = { FRA = { transfer_state = 777 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 } }
 			effect_tooltip = { ENG = { transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 } }
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = ENG } is_in_faction_with = FRA }
+			limit = {
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+			}
 			effect_tooltip = { FRA = { transfer_state = 777 transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 } }
 		}
 		if = {
-			limit = { is_in_faction_with = ENG NOT = { is_in_faction_with = FRA } }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
+			}
 			effect_tooltip = { ENG = { transfer_state = 777 transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 } }
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = ENG is_in_faction_with = FRA } }
+			limit = {
+				NOT = {
+					any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+					any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA }
+				}
+			}
 			effect_tooltip = { POR = { transfer_state = 777 transfer_state = 1233 } }
 			effect_tooltip = { BEL = { transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 } }
 		}
 		if = {
-			limit = { is_in_faction_with = ENG is_in_faction_with = SAF }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF }
+			}
 			effect_tooltip = { SAF = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 } }
 		}
 		if = {
-			limit = { is_in_faction_with = ENG NOT = { is_in_faction_with = SAF } }
+			limit = {
+				any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG }
+				NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF } }
+			}
 			effect_tooltip = { ENG = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 } }
 		}
 		hidden_effect = {
@@ -3287,51 +3521,57 @@ country_event = {
 	hidden = yes
 	immediate = {
 		if = {
-			limit = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } NOT = { is_in_faction_with = BEL } is_in_faction_with = ENG }
-			set_global_flag = european_peace_conference_ruanda_ENG
+			limit = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } }
+			if = {
+				limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = BEL } } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				set_global_flag = european_peace_conference_ruanda_ENG
+			}
+			if = {
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				set_global_flag = european_peace_conference_tangaica_ENG
+			}
 		}
 		if = {
-			limit = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } is_in_faction_with = ENG }
-			set_global_flag = european_peace_conference_tangaica_ENG
+			limit = { NOT = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } } }
+			if = {
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				ENG = { transfer_state = 546 }
+			}
+			if = {
+				limit = { OR = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = BEL } NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } } } }
+				BEL = { transfer_state = 768 transfer_state = 769 }
+			}
+			if = {
+				limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = BEL } } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+				ENG = { transfer_state = 768 transfer_state = 769 }
+			}
 		}
 		if = {
-			limit = { NOT = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } } is_in_faction_with = ENG }
-			ENG = { transfer_state = 546 }
-		}
-		if = {
-			limit = { NOT = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } } OR = { is_in_faction_with = BEL NOT = { is_in_faction_with = ENG } } }
-			BEL = { transfer_state = 768 transfer_state = 769 }
-		}
-		if = {
-			limit = { NOT = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } } NOT = { is_in_faction_with = BEL } is_in_faction_with = ENG }
-			ENG = { transfer_state = 768 transfer_state = 769 }
-		}
-		if = {
-			limit = { is_in_faction_with = ENG is_in_faction_with = SAF }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF } }
 			SAF = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 }
 		}
-		if = {
-			limit = { is_in_faction_with = ENG NOT = { is_in_faction_with = SAF } }
+		else_if = {
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = SAF } } }
 			ENG = { transfer_state = 893 transfer_state = 541 transfer_state = 894 transfer_state = 895 }
 		}
 		if = {
-			limit = { is_in_faction_with = ENG }
-			ENG = { transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 }
-		}
-		if = {
-			limit = { is_in_faction_with = FRA }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
 			FRA = { transfer_state = 777 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 }
 		}
-		if = {
-			limit = { NOT = { is_in_faction_with = ENG } is_in_faction_with = FRA }
-			FRA = { transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 }
-		}
-		if = {
-			limit = { NOT = { is_in_faction_with = FRA } is_in_faction_with = ENG }
+		else_if = {
+			limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
 			ENG = { transfer_state = 777 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 }
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = FRA is_in_faction_with = ENG } }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
+			ENG = { transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 }
+		}
+		else_if = {
+			limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
+			FRA = { transfer_state = 1233 transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 }
+		}
+		if = {
+			limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } } }
 			POR = { transfer_state = 1233 transfer_state = 777 }
 			BEL = { transfer_state = 1007 transfer_state = 1008 transfer_state = 1009 transfer_state = 773 transfer_state = 1010 transfer_state = 990 transfer_state = 1011 transfer_state = 1012 }
 		}
@@ -3349,7 +3589,7 @@ country_event = {
 			if = {
 				limit = { NOT = { any_country = { has_country_flag = OAF_GER_WWI_in_Africa } } }
 				if = {
-					limit = { is_in_faction_with = ENG }
+					limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
 					ENG = {
 						if = {
 							limit = { NOT = { country_exists = TZN } }
@@ -3518,7 +3758,7 @@ country_event = {
 			clr_country_flag = european_peace_conference_africa_mandate_vote_no
 		}
 		if = {
-			limit = { NOT = { is_in_faction_with = ENG } }
+			limit = { NOT = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } } }
 			set_variable = { global.european_peace_conference_tangaica_vote_BEL = 0 }
 			set_variable = { global.european_peace_conference_tangaica_vote_POR = 0 }
 			every_country = {
@@ -3804,10 +4044,187 @@ country_event = {
 	}
 }
 
-# versailles.9 Претензии на Царьград
-# versailles.10 Русские требуют Царьград
-# versailles.11 Русские требуют Царьград Итог (скрытый ивент)
-# versailles.12 Наши претензии растоптаны
+# Претензии на Царьград (Россия)
+country_event = {
+	id = versailles.9
+	title = versailles.9.t
+	desc = versailles.9.desc
+	picture = GFX_report_event_claims_constantinople
+	is_triggered_only = yes
+	option = {
+		name = versailles.9.a
+		set_variable = { global.european_peace_conference_tsargrad_vote_yes = 0 }
+		set_variable = { global.european_peace_conference_tsargrad_vote_no = 0 }
+		every_country = {
+			limit = { has_country_flag = european_peace_conference_member }
+			country_event = versailles.10 #Русские требуют Царьград
+		}
+		ai_chance = {
+			factor = 80
+		}
+	}
+	option = {
+		name = versailles.9.b
+		add_political_power = -70
+		add_ideas = RUS_mutilated_victory
+		every_country = {
+			limit = {
+				NOT = { tag = RUS }
+				any_owned_state = {
+					OR = {
+						state = 1403
+						state = 1402
+						state = 1405
+						state = 949
+						state = 797
+					}
+				}
+			}
+			add_opinion_modifier = { target = RUS modifier = european_peace_conference_RUS_refusal_straits_claims }
+		}
+		ai_chance = {
+			factor = 20
+		}
+	}
+}
+
+# Русские требуют Царьград
+country_event = {
+	id = versailles.10
+	title = versailles.10.t
+	desc = versailles.10.desc
+	picture = GFX_report_event_claims_constantinople
+	is_triggered_only = yes
+	option = {
+		name = versailles.10.a
+		add_to_variable = { global.european_peace_conference_tsargrad_vote_yes = vote_power }
+		set_country_flag = european_peace_conference_tsargrad_vote_yes
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = {
+			RUS = {
+				transfer_state = 797
+				transfer_state = 949
+				transfer_state = 1403
+				transfer_state = 1405
+				transfer_state = 1402
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_tsargrad_vote_yes
+								has_country_flag = european_peace_conference_tsargrad_vote_no
+							}
+						}
+					}
+				}
+				country_event = versailles.11 #Итог (скрытый ивент)
+			}
+		}
+		ai_chance = {
+			factor = 1
+		}
+	}
+	option = {
+		trigger = {
+			NOT = {
+				AND = {
+					tag = FRA
+					has_global_flag = petrograd_war_conference_Entente_RUS_FRA_secret_pact
+				}
+			}
+		}
+		name = versailles.10.b
+		add_to_variable = { global.european_peace_conference_tsargrad_vote_no = vote_power }
+		set_country_flag = european_peace_conference_tsargrad_vote_no
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = {
+			RUS = { country_event = versailles.12 }
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_tsargrad_vote_yes
+								has_country_flag = european_peace_conference_tsargrad_vote_no
+							}
+						}
+					}
+				}
+				country_event = versailles.11 #Итог (скрытый ивент)
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				tag = RUS
+			}
+		}
+	}
+}
+
+# Русские требуют Царьград Итог (скрытый ивент)
+country_event = {
+	id = versailles.11
+	is_triggered_only = yes
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { check_variable = { global.european_peace_conference_tsargrad_vote_yes < global.european_peace_conference_tsargrad_vote_no } }
+				OR = {
+					check_variable = { global.european_peace_conference_tsargrad_vote_yes > global.european_peace_conference_tsargrad_vote_no }
+					var:european_peace_conference_host = { has_country_flag = european_peace_conference_tsargrad_vote_yes }
+				}
+			}
+			RUS = {
+				transfer_state = 797
+				transfer_state = 949
+				transfer_state = 1403
+				transfer_state = 1405
+				transfer_state = 1402
+				news_event = { id = news_versailles.19 days = 1 }
+			}
+			else = {
+				RUS = { country_event = versailles.12 }
+			}
+		}
+		clear_variable = global.european_peace_conference_tsargrad_vote_yes
+		clear_variable = global.european_peace_conference_tsargrad_vote_no
+		every_possible_country = {
+			clr_country_flag = european_peace_conference_tsargrad_vote_yes
+			clr_country_flag = european_peace_conference_tsargrad_vote_no
+		}
+	}
+}
+
+# Наши претензии растоптаны (Россия)
+country_event = {
+	id = versailles.12
+	title = versailles.12.t
+	desc = versailles.12.desc
+	picture = GFX_report_event_rus_entente
+	is_triggered_only = yes
+	option = {
+		name = versailles.12.a
+		add_ideas = RUS_mutilated_victory
+		add_political_power = -40
+	}
+	option = {
+		name = versailles.12.b
+		leave_faction = yes
+		clr_country_flag = european_peace_conference_member
+		add_ideas = RUS_mutilated_victory
+	}
+}
 
 
 #Мандат на ближневосточные территории
@@ -4411,19 +4828,19 @@ country_event = {
 		set_country_flag = european_peace_conference_jew_vote_kill
 		custom_effect_tooltip = versailles_vote_tt
 		if = {
-			limit = { is_in_faction_with = ENG }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
 			custom_effect_tooltip = versailles_tt_PAL_ENG
 		}
 		else_if = {
-			limit = { is_in_faction_with = FRA }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
 			custom_effect_tooltip = versailles_tt_PAL_FRA
 		}
 		else_if = {
-			limit = { is_in_faction_with = RUS }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = RUS } }
 			custom_effect_tooltip = versailles_tt_PAL_RUS
 		}
 		else_if = {
-			limit = { is_in_faction_with = USA }
+			limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = USA } }
 			custom_effect_tooltip = versailles_tt_PAL_USA
 		}
 		hidden_effect = {
@@ -4468,23 +4885,23 @@ country_event = {
 			}
 			set_global_flag = european_peace_conference_jew_kill
 			if = {
-				limit = { is_in_faction_with = ENG }
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ENG } }
 				ENG = { save_global_event_target_as = mandate_PAL_host }
 			}
 			else_if = {
-				limit = { is_in_faction_with = FRA }
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = FRA } }
 				FRA = { save_global_event_target_as = mandate_PAL_host }
 			}
 			else_if = {
-				limit = { is_in_faction_with = RUS }
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = RUS } }
 				RUS = { save_global_event_target_as = mandate_PAL_host }
 			}
 			else_if = {
-				limit = { is_in_faction_with = ITA }
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = ITA } }
 				ITA = { save_global_event_target_as = mandate_PAL_host }
 			}
 			else_if = {
-				limit = { is_in_faction_with = USA }
+				limit = { any_country = { has_country_flag = european_peace_conference_member is_in_faction_with = USA } }
 				USA = { save_global_event_target_as = mandate_PAL_host }
 			}
 			every_state = {
