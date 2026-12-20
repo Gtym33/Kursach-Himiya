@@ -5641,6 +5641,10 @@ country_event = {
 			country_event = { id = versailles.32 days = 1 } #Дискуссия об австро-германском объединении
 			else = {
 				country_event = { id = versailles.37 days = 1 } #Разоружение Германии
+				if = {
+					limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
+					country_event = { id = versailles.52 days = 14 } #Судьба гунна
+				}
 			}
 		}
 	}
@@ -5769,6 +5773,10 @@ country_event = {
 		every_country = {
 			limit = { has_country_flag = european_peace_conference_member NOT = { has_country_flag = european_peace_conference_delay } }
 			country_event = { id = versailles.37 days = 7 } #Разоружение Германии
+			if = {
+				limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
+				country_event = { id = versailles.52 days = 14 } #Судьба гунна
+			}
 		}
 	}
 }
@@ -5856,6 +5864,10 @@ country_event = {
 		add_political_power = -100
 		clr_country_flag = european_peace_conference_delay
 		country_event = { id = versailles.37 days = 7 } #Разоружение Германии
+		if = {
+			limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
+			country_event = { id = versailles.52 days = 14 } #Судьба гунна
+		}
 	}
 	option = {
 		trigger = { NOT = { has_country_flag = ITA_anschluss_vote_no } }
@@ -5867,6 +5879,10 @@ country_event = {
 		add_political_power = -150
 		clr_country_flag = european_peace_conference_delay
 		country_event = { id = versailles.37 days = 7 } #Разоружение Германии
+		if = {
+			limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
+			country_event = { id = versailles.52 days = 14 } #Судьба гунна
+		}
 	}
 }
 
@@ -7133,6 +7149,384 @@ country_event = {
 	}
 }
 
+#Судьба гунна
+country_event = {
+	id = versailles.52
+	title = versailles.52.t
+	desc = versailles.52.desc
+	picture = GFX_report_event_ger_november_revolution
+	is_triggered_only = yes
+	trigger = {
+		has_country_flag = european_peace_conference_member
+		NOT = { has_global_flag = versailles_hun_vote_resolved }
+		GER = {
+			has_country_leader = {
+				character = GER_Wilhelm_II
+				ruling_only = yes
+			}
+		}
+	}
+	option = {
+		name = versailles.52.a #Вильгельм II отречется в пользу наследника
+		add_to_variable = { global.european_peace_conference_hun_vote_abdicate = vote_power }
+		set_country_flag = european_peace_conference_hun_vote_abdicate
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = { country_event = versailles.56 } #Антанта требует отречения
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = versailles_hun_vote_resolved }
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_hun_vote_abdicate
+								has_country_flag = european_peace_conference_hun_vote_republic
+								has_country_flag = european_peace_conference_hun_vote_keep
+							}
+						}
+					}
+				}
+				country_event = versailles.53 #Судьба гунна Итог (скрытый ивент)
+			}
+		}
+	}
+	option = {
+		name = versailles.52.b #Германия должна стать республикой
+		add_to_variable = { global.european_peace_conference_hun_vote_republic = vote_power }
+		set_country_flag = european_peace_conference_hun_vote_republic
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = { country_event = versailles.55 } #Антанта против монархии
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = versailles_hun_vote_resolved }
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_hun_vote_abdicate
+								has_country_flag = european_peace_conference_hun_vote_republic
+								has_country_flag = european_peace_conference_hun_vote_keep
+							}
+						}
+					}
+				}
+				country_event = versailles.53 #Судьба гунна Итог (скрытый ивент)
+			}
+		}
+	}
+	option = {
+		name = versailles.52.c #Не будем лезть, пусть соблюдает Мир
+		add_to_variable = { global.european_peace_conference_hun_vote_keep = vote_power }
+		set_country_flag = european_peace_conference_hun_vote_keep
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = versailles_hun_vote_resolved }
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_hun_vote_abdicate
+								has_country_flag = european_peace_conference_hun_vote_republic
+								has_country_flag = european_peace_conference_hun_vote_keep
+							}
+						}
+					}
+				}
+				country_event = versailles.53 #Судьба гунна Итог (скрытый ивент)
+			}
+		}
+	}
+}
+#Судьба гунна Итог (скрытый ивент)
+country_event = {
+	id = versailles.53
+	is_triggered_only = yes
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_flag = versailles_hun_vote_resolved } }
+			set_global_flag = versailles_hun_vote_resolved
+			if = {
+				limit = {
+					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_keep }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_abdicate } }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_republic } }
+				}
+				GER = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
+			}
+			else_if = {
+				limit = {
+					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_republic }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_abdicate } }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_keep } }
+				}
+				GER = { country_event = versailles.55 } #Антанта против монархии
+			}
+			else_if = {
+				limit = {
+					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_abdicate }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_abdicate < global.european_peace_conference_hun_vote_keep } }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_abdicate < global.european_peace_conference_hun_vote_republic } }
+				}
+				GER = { country_event = versailles.56 } #Антанта требует отречения
+			}
+			else_if = {
+				limit = {
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_abdicate } }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_republic } }
+				}
+				GER = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
+			}
+			else_if = {
+				limit = {
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_abdicate } }
+					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_keep } }
+				}
+				GER = { country_event = versailles.55 } #Антанта против монархии
+			}
+			else = {
+				GER = { country_event = versailles.56 } #Антанта требует отречения
+			}
+			clear_variable = global.european_peace_conference_hun_vote_abdicate
+			clear_variable = global.european_peace_conference_hun_vote_republic
+			clear_variable = global.european_peace_conference_hun_vote_keep
+			every_possible_country = {
+				clr_country_flag = european_peace_conference_hun_vote_abdicate
+				clr_country_flag = european_peace_conference_hun_vote_republic
+				clr_country_flag = european_peace_conference_hun_vote_keep
+			}
+		}
+	}
+}
+#Антанта одобряет Вильгельма II
+country_event = {
+	id = versailles.54
+	title = versailles.54.t
+	desc = versailles.54.desc
+	picture = GFX_report_event_ger_peace_ww1
+	is_triggered_only = yes
+	option = {
+		name = versailles.54.a #Даже в темный час Кайзер не покинет немцев
+		add_country_leader_trait = defeatist_after_war
+		add_war_support = -0.15
+		add_popularity = {
+			ideology = authoritarism
+			popularity = 0.1
+		}
+	}
+	option = {
+		name = versailles.54.b #Кайзер не станет символом позора. Да здравствует Кронпринц!
+		effect_tooltip = { retire_character = GER_Wilhelm_II }
+		hidden_effect = {
+			if = {
+				limit = { has_character = GER_Wilhelm_II }
+				GER_Wilhelm_II = { set_nationality = REB }
+			}
+			if = {
+				limit = { has_character = GER_Wilhelm_III }
+				promote_character = GER_Wilhelm_III
+				GER_Wilhelm_III = { set_character_name = GER_Wilhelm_III_kaiser }
+			}
+		}
+		news_event = { id = news_versailles.22 days = 1 } #Отречение Вильгельма II
+	}
+}
+#Антанта против монархии
+country_event = {
+	id = versailles.55
+	title = versailles.55.t
+	desc = versailles.55.desc
+	picture = GFX_report_event_ger_november_revolution
+	is_triggered_only = yes
+	option = {
+		name = versailles.55.a #У Германии нет сил для войны
+		if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = social_democracy }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = social_liberalism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = market_liberalism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = fascism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@fascism } }
+			}
+			set_politics = { ruling_party = national_syndicalism }
+		}
+		else = {
+			set_politics = { ruling_party = conservatism }
+		}
+		effect_tooltip = { retire_character = GER_Wilhelm_II }
+		hidden_effect = {
+			if = {
+				limit = { has_character = GER_Wilhelm_II }
+				GER_Wilhelm_II = { set_nationality = REB }
+			}
+			if = {
+				limit = { has_character = GER_Wilhelm_III }
+				promote_character = GER_Wilhelm_III
+				GER_Wilhelm_III = { set_character_name = GER_Wilhelm_III_kaiser }
+			}
+		}
+		if = {
+			limit = { has_idea = limited_monarchy_gov_form }
+			swap_ideas = {
+				remove_idea = limited_monarchy_gov_form
+				add_idea = parliamentary_republic_gov_form
+			}
+		}
+		add_stability = -0.1
+		news_event = { id = news_versailles.22 days = 1 } #Отречение Вильгельма II
+	}
+	option = {
+		name = versailles.55.b #Выбора нет, но прежде тряхнём Антанту		if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@social_democracy < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = social_democracy }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@social_liberalism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = social_liberalism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@fascism } }
+				NOT = { check_variable = { party_popularity_100@market_liberalism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = market_liberalism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@fascism < party_popularity_100@national_syndicalism } }
+			}
+			set_politics = { ruling_party = fascism }
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@social_democracy } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@social_liberalism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@market_liberalism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@conservatism } }
+				NOT = { check_variable = { party_popularity_100@national_syndicalism < party_popularity_100@fascism } }
+			}
+			set_politics = { ruling_party = national_syndicalism }
+		}
+		else = {
+			set_politics = { ruling_party = conservatism }
+		}
+		effect_tooltip = { retire_character = GER_Wilhelm_II }
+		hidden_effect = {
+			if = {
+				limit = { has_character = GER_Wilhelm_II }
+				GER_Wilhelm_II = { set_nationality = REB }
+			}
+			if = {
+				limit = { has_character = GER_Wilhelm_III }
+				promote_character = GER_Wilhelm_III
+				GER_Wilhelm_III = { set_character_name = GER_Wilhelm_III_kaiser }
+			}
+		}
+		if = {
+			limit = { has_idea = limited_monarchy_gov_form }
+			swap_ideas = {
+				remove_idea = limited_monarchy_gov_form
+				add_idea = parliamentary_republic_gov_form
+			}
+		}
+		add_threat = 5
+		every_country = {
+			limit = { has_country_flag = european_peace_conference_member }
+			add_stability = -0.05
+			add_political_power = -25
+		}
+		add_stability = -0.15
+		news_event = { id = news_versailles.23 days = 1 } #Кризис Кайзера
+	}
+}
+#Антанта требует отречения
+country_event = {
+	id = versailles.56
+	title = versailles.56.t
+	desc = versailles.56.desc
+	picture = GFX_report_event_ger_october_reaction
+	is_triggered_only = yes
+	option = {
+		name = versailles.56.a #Старый кайзер должен уйти
+		effect_tooltip = { retire_character = GER_Wilhelm_II }
+		hidden_effect = {
+			if = {
+				limit = { has_character = GER_Wilhelm_II }
+				GER_Wilhelm_II = { set_nationality = REB }
+			}
+			if = {
+				limit = { has_character = GER_Wilhelm_III }
+				promote_character = GER_Wilhelm_III
+				GER_Wilhelm_III = { set_character_name = GER_Wilhelm_III_kaiser }
+			}
+		}
+		news_event = { id = news_versailles.22 days = 1 } #Отречение Вильгельма II
+	}
+}
 
 # Инициация Болгарии
 country_event = {
