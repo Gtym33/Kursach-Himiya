@@ -1,0 +1,484 @@
+# Арабское сопротивление (Османская империя)
+TUR_arab_resistance_category = {
+
+	# Начать переговоры с арабскими лидерами
+	TUR_arab_begin_negotiations = {
+		icon = generic_political_discourse
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			NOT = { has_country_flag = TUR_arab_negotiations_started }
+		}
+
+		cost = 40
+		days_remove = 14
+		fire_only_once = yes
+
+		remove_effect = {
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_compliance = 5
+			}
+			set_country_flag = TUR_arab_negotiations_started
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Предоставить арабам ограниченные автономии
+	TUR_arab_grant_autonomies = {
+		icon = generic_political_actions
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			has_country_flag = TUR_arab_negotiations_started
+			NOT = { has_country_flag = TUR_arab_autonomies_granted }
+		}
+
+		cost = 50
+		days_remove = 35
+		fire_only_once = yes
+
+		remove_effect = {
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_compliance = 10
+			}
+			set_country_flag = TUR_arab_autonomies_granted
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Заключить соглашение с арабами
+	TUR_arab_conclude_agreement = {
+		icon = generic_political_discourse
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			has_country_flag = TUR_arab_autonomies_granted
+			NOT = { has_country_flag = TUR_arab_agreement_concluded }
+		}
+
+		available = {
+			NOT = {
+				any_owned_state = {
+					TUR_arab_is_arab_state_trigger = yes
+					NOT = { compliance > 80 }
+				}
+			}
+		}
+
+		cost = 50
+		days_remove = 35
+		fire_only_once = yes
+
+		remove_effect = {
+			if = {
+				limit = { has_idea = TUR_arab_movement }
+				remove_ideas = TUR_arab_movement
+			}
+			set_country_flag = TUR_arab_agreement_concluded
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Ограничить антиарабские репрессии
+	TUR_arab_limit_repressions = {
+		icon = generic_propaganda
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			TUR_arab_triumvirate_active_trigger = yes
+			NOT = { has_country_flag = TUR_arab_increase_repressions_done }
+			NOT = { has_country_flag = TUR_arab_limit_repressions_done }
+		}
+
+		cost = 0
+		fire_only_once = yes
+
+		complete_effect = {
+			if = {
+				limit = { has_variable = cemal_power }
+				subtract_from_variable = { var = cemal_power value = 3 }
+				custom_effect_tooltip = TUR_remove_infl_cemal
+			}
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_compliance = 5
+			}
+			set_country_flag = TUR_arab_limit_repressions_done
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Разгромить арабских повстанцев
+	TUR_arab_crush_partisans = {
+		icon = generic_prepare_civil_war
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			has_idea = TUR_arab_partisan_struggle
+		}
+
+		available = {
+			has_equipment = {
+				infantry_equipment > 999
+			}
+			NOT = {
+				any_owned_state = {
+					TUR_arab_is_arab_state_trigger = yes
+					resistance > 10
+				}
+			}
+		}
+
+		cost = 30
+		days_remove = 28
+		fire_only_once = yes
+
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1000
+			}
+		}
+
+		remove_effect = {
+			if = {
+				limit = { has_idea = TUR_arab_partisan_struggle }
+				remove_ideas = TUR_arab_partisan_struggle
+			}
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Реформировать Империю
+	TUR_arab_reform_empire = {
+		icon = generic_formable_nations
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			has_country_flag = TUR_arab_agreement_concluded
+		}
+
+		available = {
+			NOT = {
+				any_owned_state = {
+					TUR_arab_is_arab_state_trigger = yes
+					NOT = { compliance > 90 }
+				}
+			}
+			NOT = { has_idea = TUR_arab_partisan_struggle }
+		}
+
+		cost = 100
+		days_remove = 28
+		fire_only_once = yes
+
+		remove_effect = {
+			set_global_flag = TUR_arab_resistance_closed
+			country_event = npt_ottoman_arab_crisis.2
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Атаковать партизан в регионе
+	TUR_arab_attack_partisans = {
+		icon = generic_assassination
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		state_target = yes
+		target_root_trigger = {
+			original_tag = TUR
+		}
+		target_trigger = {
+			FROM = {
+				TUR_arab_is_arab_state_trigger = yes
+				resistance > 5
+			}
+		}
+
+		visible = {
+			FROM = {
+				TUR_arab_is_arab_state_trigger = yes
+				resistance > 5
+			}
+		}
+
+		available = {
+			has_equipment = {
+				infantry_equipment > 199
+			}
+			FROM = {
+				TUR_arab_is_arab_state_trigger = yes
+				resistance > 5
+			}
+		}
+
+		on_map_mode = map_only
+		cost = 10
+		fire_only_once = no
+
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -200
+			}
+			FROM = {
+				add_resistance = -5
+			}
+		}
+
+		ai_will_do = {
+			factor = 10
+		}
+	}
+
+	# Усилить репрессии Джемаль-паши
+	TUR_arab_increase_repressions = {
+		icon = generic_propaganda
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			TUR_arab_triumvirate_active_trigger = yes
+			NOT = { has_country_flag = TUR_arab_limit_repressions_done }
+			NOT = { has_country_flag = TUR_arab_increase_repressions_done }
+		}
+
+		cost = 0
+		fire_only_once = yes
+
+		complete_effect = {
+			if = {
+				limit = { has_variable = cemal_power }
+				add_to_variable = { var = cemal_power value = 3 }
+				custom_effect_tooltip = TUR_add_infl_cemal
+			}
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_resistance = -5
+			}
+			set_country_flag = TUR_arab_increase_repressions_done
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Убить арабских лидеров заграницей
+	TUR_arab_kill_leaders_abroad = {
+		icon = generic_assassination
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		available = {
+			has_equipment = {
+				infantry_equipment > 199
+			}
+			NOT = { has_country_flag = TUR_arab_agreement_concluded }
+		}
+
+		cost = 50
+		days_remove = 28
+		fire_only_once = no
+
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -200
+			}
+		}
+
+		remove_effect = {
+			if = {
+				limit = { country_exists = EGY }
+				EGY = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = TUR_terrorism_against_arab_leaders
+					}
+				}
+			}
+			if = {
+				limit = { country_exists = JBS }
+				JBS = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = TUR_terrorism_against_arab_leaders
+					}
+				}
+			}
+			if = {
+				limit = { country_exists = PER }
+				PER = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = TUR_terrorism_against_arab_leaders
+					}
+				}
+			}
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_resistance = -5
+			}
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	# Подавить арабское движение
+	TUR_arab_suppress_movement = {
+		icon = generic_prepare_civil_war
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			has_idea = TUR_arab_movement
+		}
+
+		available = {
+			NOT = {
+				any_owned_state = {
+					TUR_arab_is_arab_state_trigger = yes
+					resistance > 10
+				}
+			}
+		}
+
+		cost = 40
+		days_remove = 14
+		fire_only_once = yes
+
+		remove_effect = {
+			if = {
+				limit = { has_idea = TUR_arab_movement }
+				remove_ideas = TUR_arab_movement
+			}
+			every_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_compliance = -40
+			}
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Восстановить единство Империи
+	TUR_arab_restore_unity = {
+		icon = generic_nationalism
+
+		allowed = {
+			original_tag = TUR
+		}
+
+		visible = {
+			NOT = { has_idea = TUR_arab_movement }
+			NOT = { has_idea = TUR_arab_partisan_struggle }
+		}
+
+		available = {
+			NOT = {
+				any_owned_state = {
+					TUR_arab_is_arab_state_trigger = yes
+					NOT = { resistance < 5 }
+				}
+			}
+		}
+
+		cost = 0
+		days_remove = 7
+		fire_only_once = yes
+
+		remove_effect = {
+			add_political_power = 100
+			add_stability = 0.25
+			set_global_flag = TUR_arab_resistance_closed
+		}
+
+		ai_will_do = {
+			factor = 100
+		}
+	}
+
+	# Постоянная миссия «Сопротивление арабов»
+	TUR_arab_resistance_mission = {
+		allowed = {
+			original_tag = TUR
+		}
+
+		cancel_trigger = {
+			OR = {
+				NOT = { has_global_flag = TUR_arab_resistance_opened }
+				has_global_flag = TUR_arab_resistance_closed
+			}
+		}
+
+		activation = {
+			has_global_flag = TUR_arab_resistance_opened
+			NOT = { has_global_flag = TUR_arab_resistance_closed }
+		}
+
+		is_good = no
+		priority = 1
+		days_mission_timeout = 21
+
+		timeout_effect = {
+			random_owned_state = {
+				limit = { TUR_arab_is_arab_state_trigger = yes }
+				add_resistance = 4
+			}
+			add_stability = -0.01
+			activate_mission = TUR_arab_resistance_mission
+		}
+	}
+}

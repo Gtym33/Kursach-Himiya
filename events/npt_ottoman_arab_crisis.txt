@@ -1,0 +1,220 @@
+add_namespace = npt_ottoman_arab_crisis
+
+# Последствия оккупации
+country_event = {
+	id = npt_ottoman_arab_crisis.1
+	title = npt_ottoman_arab_crisis.1.t
+	desc = npt_ottoman_arab_crisis.1.desc
+	picture = GFX_report_event_ottoman_arab_empire
+
+	is_triggered_only = yes
+
+	option = {
+		name = npt_ottoman_arab_crisis.1.a
+
+		every_state = {
+			limit = { TUR_arab_is_arab_territory_trigger = yes }
+			set_state_flag = TUR_arab_state
+			add_resistance = 25
+			add_compliance = -40
+		}
+
+		arab_unification_open_effect = yes
+		set_global_flag = TUR_arab_resistance_opened
+
+		add_ideas = TUR_arab_movement
+		add_ideas = TUR_arab_partisan_struggle
+
+		every_state = {
+			limit = { has_dynamic_modifier = { modifier = pan_islamic_agitation } }
+			remove_dynamic_modifier = { modifier = pan_islamic_agitation }
+		}
+		every_state = {
+			limit = { has_dynamic_modifier = { modifier = pan_turanist_agitation } }
+			remove_dynamic_modifier = { modifier = pan_turanist_agitation }
+		}
+	}
+}
+
+# Османо-арабская империя
+country_event = {
+	id = npt_ottoman_arab_crisis.2
+	title = npt_ottoman_arab_crisis.2.t
+	desc = npt_ottoman_arab_crisis.2.desc
+	picture = GFX_report_event_ottoman_arab_empire
+
+	is_triggered_only = yes
+
+	option = {
+		name = npt_ottoman_arab_crisis.2.a
+
+		every_state = {
+			limit = { is_owned_by = TUR has_state_flag = TUR_arab_state }
+			add_core_of = TUR
+		}
+		add_ideas = TUR_dual_monarchy
+		set_country_flag = TUR_arab_empire_unified
+
+		hidden_effect = { news_event = { id = npt_arab_news.1 days = 1 } }
+	}
+
+	option = {
+		name = npt_ottoman_arab_crisis.2.b
+
+		create_dynamic_country = {
+			original_tag = ARB
+			save_global_event_target_as = ARB_arabistan
+
+			set_cosmetic_tag = ARB_ottoman_arabia
+			set_politics = {
+				ruling_party = despotism
+				elections_allowed = no
+			}
+
+			if = {
+				limit = { ROOT = { TUR_arab_cemal_alive_trigger = yes } }
+				create_country_leader = {
+					name = "Ahmet Cemal Paşa"
+					desc = TUR_Cemal_Pasa_DESC
+					picture = "gfx/leaders/TUR/Portrait_Ahmet_Cemal_Pasa.dds"
+					ideology = despotism_ideology
+					traits = { dictator goal_in_politics warmonger_old_general prince_of_terror hedonist }
+				}
+			}
+			else = {
+				create_country_leader = {
+					name = "Yasin al-Hashimi"
+					desc = ARB_Yasin_al_Hashimi_DESC
+					picture = "gfx/leaders/Arabia/Portrait_Arabia_Generic_1.dds"
+					ideology = despotism_ideology
+					traits = { }
+				}
+			}
+
+			hidden_effect = {
+				set_popularities = { despotism = 100 }
+				add_ideas = {
+					neutral_foreign_policy_law
+					limited_conscription
+					low_economic_mobilisation
+					free_trade
+					laissez_faire_law
+				}
+			}
+
+			ROOT = {
+				every_state = {
+					limit = { is_owned_by = TUR has_state_flag = TUR_arab_state }
+					event_target:ARB_arabistan = { transfer_state = PREV }
+					add_core_of = event_target:ARB_arabistan
+				}
+			}
+
+			if = {
+				limit = {
+					554 = { is_owned_by = event_target:ARB_arabistan }
+				}
+				set_capital = { state = 554 }
+			}
+			else = {
+				random_owned_state = {
+					limit = { has_state_flag = TUR_arab_state }
+					event_target:ARB_arabistan = { set_capital = { state = PREV } }
+				}
+			}
+		}
+
+		set_autonomy = {
+			target = event_target:ARB_arabistan
+			autonomy_state = autonomy_personal_union
+			end_wars = no
+			end_civil_wars = no
+		}
+		hidden_effect = { every_state = { limit = { has_state_flag = TUR_arab_state } clr_state_flag = TUR_arab_state } }
+
+		hidden_effect = { news_event = { id = npt_arab_news.1 days = 1 } }
+	}
+}
+
+# Отделение Арабистана
+country_event = {
+	id = npt_ottoman_arab_crisis.3
+	title = npt_ottoman_arab_crisis.3.t
+	desc = npt_ottoman_arab_crisis.3.desc
+	picture = GFX_report_event_arab_leaders_refuse
+
+	trigger = {
+		tag = TUR
+		has_stability < 0.1
+		has_country_flag = TUR_arab_empire_unified
+	}
+
+	mean_time_to_happen = {
+		days = 1
+	}
+
+	fire_only_once = yes
+
+	option = {
+		name = npt_ottoman_arab_crisis.3.a
+
+		if = {
+			limit = { has_idea = TUR_dual_monarchy }
+			remove_ideas = TUR_dual_monarchy
+		}
+		clr_country_flag = TUR_arab_empire_unified
+
+		create_dynamic_country = {
+			original_tag = ARB
+			save_global_event_target_as = ARB_arabistan_free
+
+			set_cosmetic_tag = ARB_arabistan
+			set_politics = {
+				ruling_party = despotism
+				elections_allowed = no
+			}
+
+			create_country_leader = {
+				name = "Yasin al-Hashimi"
+				desc = ARB_Yasin_al_Hashimi_DESC
+				picture = "gfx/leaders/Arabia/Portrait_Arabia_Generic_1.dds"
+				ideology = despotism_ideology
+				traits = { }
+			}
+
+			hidden_effect = {
+				set_popularities = { despotism = 100 }
+				add_ideas = {
+					neutral_foreign_policy_law
+					limited_conscription
+					low_economic_mobilisation
+					free_trade
+					laissez_faire_law
+				}
+			}
+
+			ROOT = {
+				every_state = {
+					limit = { is_owned_by = TUR has_state_flag = TUR_arab_state }
+					remove_core_of = TUR
+					event_target:ARB_arabistan_free = { transfer_state = PREV }
+					add_core_of = event_target:ARB_arabistan_free
+				}
+			}
+
+			if = {
+				limit = {
+					554 = { is_owned_by = event_target:ARB_arabistan_free }
+				}
+				set_capital = { state = 554 }
+			}
+			else = {
+				random_owned_state = {
+					limit = { has_state_flag = TUR_arab_state }
+					event_target:ARB_arabistan_free = { set_capital = { state = PREV } }
+				}
+			}
+		}
+		hidden_effect = { every_state = { limit = { has_state_flag = TUR_arab_state } clr_state_flag = TUR_arab_state } }
+	}
+}
