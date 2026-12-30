@@ -1,0 +1,159 @@
+league_of_nations_activity_category = {
+	league_of_nations_embargo_decision = {
+		icon = generic_decision
+		target_array = global.countries
+		target_root_trigger = {
+			has_idea = league_of_nations_member_idea
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_global_flag = league_of_nations_vote_active }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				NOT = { has_idea = league_of_nations_member_idea }
+				threat > 0.05
+				has_war = yes
+			}
+		}
+		visible = {
+			has_idea = league_of_nations_member_idea
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_global_flag = league_of_nations_vote_active }
+			any_country = {
+				NOT = { tag = ROOT }
+				NOT = { has_idea = league_of_nations_member_idea }
+				threat > 0.05
+				has_war = yes
+			}
+		}
+		available = {
+			NOT = { has_global_flag = league_of_nations_vote_active }
+			NOT = { has_global_flag = league_of_nations_decision_pending }
+		}
+		cost = 50
+		days_remove = 7
+		ai_will_do = {
+			factor = 10
+		}
+		complete_effect = {
+			set_global_flag = { flag = league_of_nations_decision_pending days = 8 value = 1 }
+		}
+		remove_effect = {
+			clr_global_flag = league_of_nations_decision_pending
+			if = {
+				limit = { FROM = { exists = yes } }
+				hidden_effect = {
+					FROM = { save_global_event_target_as = league_of_nations_target }
+				}
+				league_of_nations_start_embargo_vote = yes
+			}
+		}
+	}
+
+	league_of_nations_exclusion_decision = {
+		icon = generic_decision
+		target_array = global.countries
+		target_root_trigger = {
+			has_idea = league_of_nations_member_idea
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_global_flag = league_of_nations_vote_active }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				has_idea = league_of_nations_member_idea
+				NOT = { threat < 0.05 }
+			}
+		}
+		visible = {
+			has_idea = league_of_nations_member_idea
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_global_flag = league_of_nations_vote_active }
+			any_country = {
+				NOT = { tag = ROOT }
+				has_idea = league_of_nations_member_idea
+				NOT = { threat < 0.05 }
+			}
+		}
+		available = {
+			NOT = { has_global_flag = league_of_nations_vote_active }
+			NOT = { has_global_flag = league_of_nations_decision_pending }
+		}
+		cost = 70
+		days_remove = 7
+		ai_will_do = {
+			factor = 5
+		}
+		complete_effect = {
+			set_global_flag = { flag = league_of_nations_decision_pending days = 8 value = 1 }
+		}
+		remove_effect = {
+			clr_global_flag = league_of_nations_decision_pending
+			if = {
+				limit = {
+					FROM = {
+						exists = yes
+						has_idea = league_of_nations_member_idea
+					}
+				}
+				hidden_effect = {
+					FROM = { save_global_event_target_as = league_of_nations_target }
+				}
+				league_of_nations_start_exclusion_vote = yes
+			}
+		}
+	}
+
+	league_of_nations_join_decision = {
+		icon = generic_decision
+		allowed = {
+			always = yes
+		}
+		visible = {
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_idea = league_of_nations_member_idea }
+			NOT = { has_country_flag = league_of_nations_expelled }
+			threat < 0.05
+			NOT = { has_global_flag = league_of_nations_vote_active }
+		}
+		available = {
+			has_global_flag = league_of_nations_formed
+			NOT = { has_global_flag = league_of_nations_dissolved }
+			NOT = { has_idea = league_of_nations_member_idea }
+			NOT = { has_country_flag = league_of_nations_expelled }
+			NOT = { has_global_flag = league_of_nations_vote_active }
+			NOT = { has_global_flag = league_of_nations_decision_pending }
+			threat < 0.05
+		}
+		cost = 100
+		days_remove = 7
+		ai_will_do = {
+			factor = 5
+		}
+		complete_effect = {
+			set_global_flag = { flag = league_of_nations_decision_pending days = 8 value = 1 }
+		}
+		remove_effect = {
+			clr_global_flag = league_of_nations_decision_pending
+			if = {
+				limit = {
+					NOT = { has_idea = league_of_nations_member_idea }
+					NOT = { has_country_flag = league_of_nations_expelled }
+					threat < 0.05
+					NOT = { has_global_flag = league_of_nations_dissolved }
+				}
+				hidden_effect = {
+					save_global_event_target_as = league_of_nations_target
+				}
+				league_of_nations_start_admission_vote = yes
+			}
+		}
+	}
+}

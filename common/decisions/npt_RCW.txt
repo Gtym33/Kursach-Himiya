@@ -978,6 +978,10 @@ russian_reunification_desisions = {
 			else_if = { limit = { NOT = { owns_state = 219 } } transfer_state = 219 }
 			add_state_core = 219
 			set_capital = { state = 219 remember_old_capital = no }
+			if = {
+				limit = { has_idea = failed_mission }
+				remove_ideas = failed_mission
+			}
 			hidden_effect = { country_event = rcw_all_rus_NA.23 } #set_country_flag = RCW_Russia_unifier_flag прописан там
 			custom_effect_tooltip = second_civil_war_unify_russia_desision_tt
 		}
@@ -2206,6 +2210,106 @@ rcw_intervention_help_allies_desisions = {
 						target = FROM
 					}
 				}
+			}
+		}
+	}
+	rcw_send_allied_division = {
+		icon = generic_army_support
+		targets = { MCW SIB CCA RSS NRR RVA DON KUB NVA NWA WVA PVA PRM HRB CPG OCH BKL BYA CRI AMR FER EST LAT LIT POL GAL }
+		target_root_trigger = { always = yes }
+		target_trigger = {
+			FROM = { any_controlled_state = { naval_base > 0 } }
+		}
+		visible = {
+			is_major = yes
+			has_country_flag = european_peace_conference_member
+			has_global_flag = npt_anti_bolshevik_crusade
+			NOT = { has_global_flag = RUS_civil_war_over }
+			FROM = { exists = yes NOT = { has_war_with = ROOT is_socialist_country = yes } }
+			is_in_array = {
+				array = ROOT.rcw_supported_states
+				value = FROM.id
+			}
+		}
+		available = {
+			has_manpower > 11999
+			has_equipment = {
+				infantry_equipment > 1499
+			}
+			has_equipment = {
+				support_equipment > 149
+			}
+			has_equipment = {
+				artillery_equipment > 11
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				NOT = { has_global_flag = npt_anti_bolshevik_crusade }
+				has_global_flag = RUS_civil_war_over
+				has_war_with = FROM
+				FROM = { is_socialist_country = yes }
+				NOT = {
+					is_in_array = {
+						array = ROOT.rcw_supported_states
+						value = FROM.id
+					}
+				}
+				FROM = { NOT = { any_controlled_state = { naval_base > 0 } } }
+			}
+		}
+		days_remove = 35
+
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 has_country_flag = rcw_send_equipment_delay }
+			modifier = { add = 1 has_army_manpower = { size > 19999 } }
+			modifier = { add = 1 has_army_manpower = { size > 49999 } }
+			modifier = { add = 1 has_army_manpower = { size > 99999 } }
+			modifier = { add = 4 FROM = { has_government = ROOT } }
+			modifier = { add = 1 FROM = { has_opinion = { target = ROOT value > 30 } } }
+			modifier = { add = 1 FROM = { has_opinion = { target = ROOT value > 50 } } }
+			modifier = { add = 1 FROM = { has_opinion = { target = ROOT value > 70 } } }
+			modifier = { add = 3 OR = { original_tag = DON original_tag = KUB original_tag = CRI original_tag = RVA } }
+			modifier = { add = 4 OR = { original_tag = CPG original_tag = POL } }
+		}
+
+		complete_effect = {
+			add_manpower = -12000
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = -150
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment
+				amount = -12
+			}
+		}
+
+		cancel_effect = {
+			add_manpower = 12000
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 1500
+			}
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = 150
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment
+				amount = 12
+			}
+		}
+
+		remove_effect = {
+			if = {
+				limit = { FROM = { exists = yes } }
+				FROM = { country_event = secret_diplomacy_Entente.32 }
 			}
 		}
 	}

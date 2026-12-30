@@ -1,0 +1,181 @@
+league_of_nations_start_embargo_vote = {
+	set_variable = { var = global.lon_vote_type value = 1 }
+	set_variable = { var = global.lon_vote_yes value = 0 }
+	set_variable = { var = global.lon_vote_no value = 0 }
+	set_variable = { var = global.lon_vote_remaining value = 0 }
+	every_country = {
+		limit = { has_idea = league_of_nations_member_idea }
+		add_to_variable = { var = global.lon_vote_remaining value = 1 }
+	}
+	if = {
+		limit = { check_variable = { global.lon_vote_remaining < 1 } }
+		league_of_nations_resolve_vote = yes
+	}
+	else = {
+		set_global_flag = league_of_nations_vote_active
+		every_country = {
+			limit = { has_idea = league_of_nations_member_idea }
+			country_event = { id = league_of_nations.1 days = 1 }
+		}
+	}
+}
+
+league_of_nations_start_exclusion_vote = {
+	set_variable = { var = global.lon_vote_type value = 2 }
+	set_variable = { var = global.lon_vote_yes value = 0 }
+	set_variable = { var = global.lon_vote_no value = 0 }
+	set_variable = { var = global.lon_vote_remaining value = 0 }
+	every_country = {
+		limit = { has_idea = league_of_nations_member_idea }
+		add_to_variable = { var = global.lon_vote_remaining value = 1 }
+	}
+	if = {
+		limit = { check_variable = { global.lon_vote_remaining < 1 } }
+		league_of_nations_resolve_vote = yes
+	}
+	else = {
+		set_global_flag = league_of_nations_vote_active
+		every_country = {
+			limit = { has_idea = league_of_nations_member_idea }
+			country_event = { id = league_of_nations.3 days = 1 }
+		}
+	}
+}
+
+league_of_nations_start_admission_vote = {
+	set_variable = { var = global.lon_vote_type value = 3 }
+	set_variable = { var = global.lon_vote_yes value = 0 }
+	set_variable = { var = global.lon_vote_no value = 0 }
+	set_variable = { var = global.lon_vote_remaining value = 0 }
+	every_country = {
+		limit = { has_idea = league_of_nations_member_idea }
+		add_to_variable = { var = global.lon_vote_remaining value = 1 }
+	}
+	if = {
+		limit = { check_variable = { global.lon_vote_remaining < 1 } }
+		league_of_nations_resolve_vote = yes
+	}
+	else = {
+		set_global_flag = league_of_nations_vote_active
+		every_country = {
+			limit = { has_idea = league_of_nations_member_idea }
+			country_event = { id = league_of_nations.5 days = 1 }
+		}
+	}
+}
+
+league_of_nations_vote_yes = {
+	add_to_variable = { var = global.lon_vote_yes value = 1 }
+	subtract_from_variable = { var = global.lon_vote_remaining value = 1 }
+	if = {
+		limit = { check_variable = { global.lon_vote_remaining < 1 } }
+		league_of_nations_resolve_vote = yes
+	}
+}
+
+league_of_nations_vote_no = {
+	add_to_variable = { var = global.lon_vote_no value = 1 }
+	subtract_from_variable = { var = global.lon_vote_remaining value = 1 }
+	if = {
+		limit = { check_variable = { global.lon_vote_remaining < 1 } }
+		league_of_nations_resolve_vote = yes
+	}
+}
+
+league_of_nations_resolve_vote = {
+	if = {
+		limit = { check_variable = { global.lon_vote_type = 1 } }
+		if = {
+			limit = { check_variable = { global.lon_vote_yes > global.lon_vote_no } }
+			if = {
+				limit = { event_target:league_of_nations_target = { exists = yes } }
+				event_target:league_of_nations_target = {
+					every_country = {
+						limit = { has_idea = league_of_nations_member_idea }
+						send_embargo = event_target:league_of_nations_target
+					}
+					country_event = { id = league_of_nations.2 }
+				}
+			}
+		}
+		else = {
+			league_of_nations_decrease_stability = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.lon_vote_type = 2 } }
+		if = {
+			limit = { check_variable = { global.lon_vote_yes > global.lon_vote_no } }
+			if = {
+				limit = {
+					event_target:league_of_nations_target = {
+						exists = yes
+						has_idea = league_of_nations_member_idea
+					}
+				}
+				event_target:league_of_nations_target = {
+					country_event = { id = league_of_nations.4 }
+				}
+			}
+			league_of_nations_decrease_stability = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.lon_vote_type = 3 } }
+		if = {
+			limit = { check_variable = { global.lon_vote_yes > global.lon_vote_no } }
+			if = {
+				limit = {
+					event_target:league_of_nations_target = {
+						exists = yes
+						NOT = { has_idea = league_of_nations_member_idea }
+						NOT = { has_country_flag = league_of_nations_expelled }
+					}
+				}
+				event_target:league_of_nations_target = {
+					country_event = { id = league_of_nations.6 }
+				}
+			}
+		}
+		else = {
+			if = {
+				limit = { event_target:league_of_nations_target = { exists = yes } }
+				event_target:league_of_nations_target = {
+					country_event = { id = league_of_nations.7 }
+				}
+			}
+		}
+	}
+	clear_variable = global.lon_vote_type
+	clear_variable = global.lon_vote_yes
+	clear_variable = global.lon_vote_no
+	clear_variable = global.lon_vote_remaining
+	clr_global_flag = league_of_nations_vote_active
+	clear_global_event_target = league_of_nations_target
+}
+
+league_of_nations_decrease_stability = {
+	if = {
+		limit = { NOT = { has_global_flag = league_of_nations_dissolved } }
+		subtract_from_variable = { var = global.league_of_nations_stability value = 1 }
+		if = {
+			limit = { check_variable = { global.league_of_nations_stability < 1 } }
+			set_variable = { var = global.league_of_nations_stability value = 1 }
+		}
+		if = {
+			limit = { check_variable = { global.league_of_nations_stability < 2 } }
+			league_of_nations_dissolve = yes
+		}
+	}
+}
+
+league_of_nations_dissolve = {
+	set_global_flag = league_of_nations_dissolved
+	clr_global_flag = league_of_nations_vote_active
+	every_country = {
+		limit = { has_idea = league_of_nations_member_idea }
+		remove_ideas = league_of_nations_member_idea
+		country_event = { id = league_of_nations.8 }
+	}
+	news_event = { id = news_versailles.27 }
+}

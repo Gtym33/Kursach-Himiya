@@ -720,7 +720,7 @@ country_event = {
 	option = {
 		name = petrograd_war_conference_Entente.23.a # Увы, русофилы, не ваш день
 		add_popularity = { ideology = social_liberalism popularity = -0.05 }
-		reverse_add_opinion_modifier = { target = RUS modifier = BUL_refusal_to_support_rusofiles }
+		add_opinion_modifier = { target = RUS modifier = BUL_refusal_to_support_rusofiles }
 	}
 }
 
@@ -743,7 +743,7 @@ country_event = {
 				add_popularity = { ideology = FROM popularity = 0.05 }
 			}
 		}
-		reverse_add_opinion_modifier = { target = FROM modifier = BUL_support_rusofiles }
+		add_opinion_modifier = { target = FROM modifier = BUL_support_rusofiles }
 	}
 }
 
@@ -2524,45 +2524,26 @@ country_event = {
 					var:european_peace_conference_host = { has_country_flag = european_peace_conference_RUS_vote_not_participate }
 				}
 			}
-			set_global_flag = european_peace_conference_RUS_not_participate
-			#if = {
-			#	limit = { NOT = { country_exists = RSR } }
-				RUS = { country_event = { id = secret_diplomacy_Entente.21 days = 3 } } #Россия без представительства
-				if = {
-					limit = { has_global_flag = secret_diplomacy_Entente_USA_14_points_speech }
-					set_variable = { global.european_peace_conference_league_of_nations_vote_arbitrage = 0 }
-					set_variable = { global.european_peace_conference_league_of_nations_vote_military = 0 }
-					every_country = {
-						limit = { has_country_flag = european_peace_conference_member }
-						country_event = { id = versailles.1 days = 21 } #Вопрос Лиги наций
-					}
-					else = {
-						set_variable = { global.european_peace_conference_africa_mandate_vote_yes = 0 }
-						set_variable = { global.european_peace_conference_africa_mandate_vote_no = 0 }
-						every_country = {
-							limit = { has_country_flag = european_peace_conference_member }
-							country_event = { id = versailles.2 days = 7 } #Вопрос мандатных территорий
+			every_country = {
+				limit = {
+					OR = {
+						check_european_peace_conference_RUS_participate_possibility = yes
+						AND = {
+							tag = RSR
+							NOT = { any_other_country = { check_european_peace_conference_RUS_participate_possibility = yes } }
 						}
-						if = {
-							limit = { OR = { country_exists = AUS GER = { any_owned_state = { is_core_of = AUS } } } }
-							set_variable = { global.european_peace_conference_anschluss_vote_yes = 0 }
-							set_variable = { global.european_peace_conference_anschluss_vote_no = 0 }
-						}
-						if = {
-							limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
-							set_variable = { global.european_peace_conference_hun_vote_abdicate = 0 }
-							set_variable = { global.european_peace_conference_hun_vote_republic = 0 }
-							set_variable = { global.european_peace_conference_hun_vote_keep = 0 }
-						}
-						set_variable = { global.european_peace_conference_germany_demilitarization_vote_yes = 0 }
-						set_variable = { global.european_peace_conference_germany_demilitarization_vote_no = 0 }
 					}
 				}
-			#}
-			#if = {
-			#	limit = { country_exists = RSR }
-			#	#Политика в отношении России
-			#}
+				country_event = { id = secret_diplomacy_Entente.21 days = 3 } #Россия без представительства
+			}
+			set_global_flag = european_peace_conference_RUS_not_participate
+			set_variable = { global.european_peace_conference_politic_about_Russia_crusade = 0 }
+			set_variable = { global.european_peace_conference_politic_about_Russia_cordon = 0 }
+			set_variable = { global.european_peace_conference_politic_about_Russia_peace = 0 }
+			every_country = {
+				limit = { has_country_flag = european_peace_conference_member }
+				country_event = { id = secret_diplomacy_Entente.27 days = 14 } #Политика в отношении России
+			}
 		}
 		if = {
 			limit = {
@@ -2615,7 +2596,7 @@ country_event = {
 		name = secret_diplomacy_Entente.21.a
 		every_country = {
 			limit = { has_country_flag = european_peace_conference_RUS_vote_not_participate_delay }
-			reverse_add_opinion_modifier = { target = RUS modifier = european_peace_conference_dominions_not_participate_opinion }
+			reverse_add_opinion_modifier = { target = RUS modifier = npt_russia_no_representation_opinion }
 		}
 	}
 }
@@ -2938,10 +2919,6 @@ country_event = {
 # вариант отказа для большевиков, оповещение для Антанты
 # secret_diplomacy_Entente.25
 
-# вариант что большевики едут, оповещение для Антанты
-# secret_diplomacy_Entente.26
-
-
 # Приезд русской делегации / Приезд большевистской делегации
 country_event = {
 	id = secret_diplomacy_Entente.26
@@ -2989,6 +2966,420 @@ country_event = {
 		trigger = { FROM = { tag = RSR } }
 		name = secret_diplomacy_Entente.26.b
 		FROM = { custom_effect_tooltip = secret_diplomacy_Entente_12_tt_a }
+	}
+}
+
+# Политика в отношении России
+country_event = {
+	id = secret_diplomacy_Entente.27
+	title = secret_diplomacy_Entente.27.t
+	desc = secret_diplomacy_Entente.27.desc
+	picture = GFX_report_event_question_russian_representative
+	is_triggered_only = yes
+	option = {
+		trigger = {
+			country_exists = RSR
+			RSR = {
+				OR = {
+					has_government = communism
+					has_government = radical_socialism
+				}
+			}
+		}
+		name = secret_diplomacy_Entente.27.a
+		add_to_variable = { global.european_peace_conference_politic_about_Russia_crusade = vote_power }
+		set_country_flag = european_peace_conference_politic_about_Russia_crusade
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_politic_about_Russia_crusade
+								has_country_flag = european_peace_conference_politic_about_Russia_cordon
+								has_country_flag = european_peace_conference_politic_about_Russia_peace
+							}
+						}
+					}
+				}
+				country_event = secret_diplomacy_Entente.28 #Политика в отношении России Итог (скрытый ивент)
+			}
+		}
+		custom_effect_tooltip = versailles_vote_tt
+		custom_effect_tooltip = versailles_tt_rcw_send_allied_division_tt
+	}
+	option = {
+		name = secret_diplomacy_Entente.27.b
+		add_to_variable = { global.european_peace_conference_politic_about_Russia_cordon = vote_power }
+		set_country_flag = european_peace_conference_politic_about_Russia_cordon
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_politic_about_Russia_crusade
+								has_country_flag = european_peace_conference_politic_about_Russia_cordon
+								has_country_flag = european_peace_conference_politic_about_Russia_peace
+							}
+						}
+					}
+				}
+				country_event = secret_diplomacy_Entente.28 #Политика в отношении России Итог (скрытый ивент)
+			}
+		}
+		custom_effect_tooltip = versailles_vote_tt
+		effect_tooltip = {
+			if = {
+				limit = {
+					is_major = yes
+				}
+				if = {
+					limit = { country_exists = FIN }
+					add_opinion_modifier = { target = FIN modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = EST }
+					add_opinion_modifier = { target = EST modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = LAT }
+					add_opinion_modifier = { target = LAT modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = LIT }
+					add_opinion_modifier = { target = LIT modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = POL }
+					add_opinion_modifier = { target = POL modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = ROM }
+					add_opinion_modifier = { target = ROM modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = RUS }
+					add_opinion_modifier = { target = RUS modifier = npt_containment_policy }
+				}
+			}
+		}
+	}
+	option = {
+		name = secret_diplomacy_Entente.27.c
+		add_political_power = -10
+		add_to_variable = { global.european_peace_conference_politic_about_Russia_peace = vote_power }
+		set_country_flag = european_peace_conference_politic_about_Russia_peace
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = {
+						any_other_country = {
+							has_country_flag = european_peace_conference_member
+							NOT = {
+								has_country_flag = european_peace_conference_politic_about_Russia_crusade
+								has_country_flag = european_peace_conference_politic_about_Russia_cordon
+								has_country_flag = european_peace_conference_politic_about_Russia_peace
+							}
+						}
+					}
+				}
+				country_event = secret_diplomacy_Entente.28 #Политика в отношении России Итог (скрытый ивент)
+			}
+		}
+	}
+}
+
+# Политика в отношении России Итог (скрытый ивент)
+country_event = {
+	id = secret_diplomacy_Entente.28
+	is_triggered_only = yes
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_global_flag = secret_diplomacy_Entente_USA_14_points_speech }
+			set_variable = { global.european_peace_conference_league_of_nations_vote_arbitrage = 0 }
+			set_variable = { global.european_peace_conference_league_of_nations_vote_military = 0 }
+			every_country = {
+				limit = { has_country_flag = european_peace_conference_member }
+				country_event = { id = versailles.1 days = 21 } #Вопрос Лиги наций
+			}
+			else = {
+				set_variable = { global.european_peace_conference_africa_mandate_vote_yes = 0 }
+				set_variable = { global.european_peace_conference_africa_mandate_vote_no = 0 }
+				every_country = {
+					limit = { has_country_flag = european_peace_conference_member }
+					country_event = { id = versailles.2 days = 7 } #Вопрос мандатных территорий
+				}
+				if = {
+					limit = { OR = { country_exists = AUS GER = { any_owned_state = { is_core_of = AUS } } } }
+					set_variable = { global.european_peace_conference_anschluss_vote_yes = 0 }
+					set_variable = { global.european_peace_conference_anschluss_vote_no = 0 }
+				}
+				if = {
+					limit = { GER = { has_country_leader = { character = GER_Wilhelm_II ruling_only = yes } } }
+					set_variable = { global.european_peace_conference_hun_vote_abdicate = 0 }
+					set_variable = { global.european_peace_conference_hun_vote_republic = 0 }
+					set_variable = { global.european_peace_conference_hun_vote_keep = 0 }
+				}
+				set_variable = { global.european_peace_conference_germany_demilitarization_vote_yes = 0 }
+				set_variable = { global.european_peace_conference_germany_demilitarization_vote_no = 0 }
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						var:european_peace_conference_host = { has_country_flag = european_peace_conference_politic_about_Russia_crusade }
+						NOT = { check_variable = { global.european_peace_conference_politic_about_Russia_crusade < global.european_peace_conference_politic_about_Russia_peace } }
+						NOT = { check_variable = { global.european_peace_conference_politic_about_Russia_crusade < global.european_peace_conference_politic_about_Russia_cordon } }
+					}
+					AND = {
+						check_variable = { global.european_peace_conference_politic_about_Russia_crusade > global.european_peace_conference_politic_about_Russia_peace }
+						check_variable = { global.european_peace_conference_politic_about_Russia_crusade > global.european_peace_conference_politic_about_Russia_cordon }
+					}
+				}
+			}
+			news_event = { id = news_versailles.25 days = 1 }
+			set_global_flag = npt_anti_bolshevik_crusade
+			RSR = { country_event = { id = secret_diplomacy_Entente.31 days = 1 } }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					AND = {
+						var:european_peace_conference_host = { has_country_flag = european_peace_conference_politic_about_Russia_cordon }
+						NOT = { check_variable = { global.european_peace_conference_politic_about_Russia_cordon < global.european_peace_conference_politic_about_Russia_crusade } }
+						NOT = { check_variable = { global.european_peace_conference_politic_about_Russia_cordon < global.european_peace_conference_politic_about_Russia_peace } }
+					}
+					AND = {
+						check_variable = { global.european_peace_conference_politic_about_Russia_cordon > global.european_peace_conference_politic_about_Russia_crusade }
+						check_variable = { global.european_peace_conference_politic_about_Russia_cordon > global.european_peace_conference_politic_about_Russia_peace }
+					}
+				}
+			}
+			news_event = { id = news_versailles.26 days = 1 }
+			every_country = {
+				limit = {
+					is_major = yes
+					has_country_flag = european_peace_conference_member
+				}
+				if = {
+					limit = { country_exists = FIN }
+					add_opinion_modifier = { target = FIN modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = EST }
+					add_opinion_modifier = { target = EST modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = LAT }
+					add_opinion_modifier = { target = LAT modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = LIT }
+					add_opinion_modifier = { target = LIT modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = POL }
+					add_opinion_modifier = { target = POL modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = ROM }
+					add_opinion_modifier = { target = ROM modifier = npt_sanitary_cordon_cooperation }
+				}
+				if = {
+					limit = { country_exists = RUS }
+					add_opinion_modifier = { target = RUS modifier = npt_containment_policy }
+				}
+			}
+		}
+		clear_variable = global.european_peace_conference_politic_about_Russia_crusade
+		clear_variable = global.european_peace_conference_politic_about_Russia_cordon
+		clear_variable = global.european_peace_conference_politic_about_Russia_peace
+		every_possible_country = {
+			clr_country_flag = european_peace_conference_politic_about_Russia_crusade
+			clr_country_flag = european_peace_conference_politic_about_Russia_cordon
+			clr_country_flag = european_peace_conference_politic_about_Russia_peace
+		}
+	}
+}
+
+# Вторжение 14 стран (РСФСР)
+country_event = {
+	id = secret_diplomacy_Entente.31
+	title = secret_diplomacy_Entente.31.t
+	desc = secret_diplomacy_Entente.31.desc
+	picture = GFX_report_event_invasion_14_countries
+	is_triggered_only = yes
+	option = {
+		name = secret_diplomacy_Entente.31.a
+		add_war_support = 0.10
+		add_popularity = {
+			ideology = ROOT
+			popularity = 0.07
+		}
+	}
+}
+
+# Прибытие союзной дивизии
+country_event = {
+	id = secret_diplomacy_Entente.32
+	title = secret_diplomacy_Entente.32.t
+	desc = secret_diplomacy_Entente.32.desc
+	picture = GFX_report_event_arrival_allied_division
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			npt_rcw_add_allied_division_effect = yes
+			set_country_flag = npt_rcw_received_division
+			if = {
+				limit = { FROM = { exists = yes } }
+				FROM = {
+					if = {
+						limit = {
+							NOT = {
+								is_in_array = {
+									array = npt_rcw_division_recipients
+									value = ROOT.id
+								}
+							}
+						}
+						add_to_array = { npt_rcw_division_recipients = ROOT.id }
+						add_to_variable = { npt_rcw_division_recipient_count = 1 }
+					}
+					set_country_flag = npt_rcw_sent_division
+				}
+			}
+		}
+	}
+	option = {
+		name = secret_diplomacy_Entente.32.a
+		add_war_support = 0.01
+	}
+}
+
+# Возвращение войск из России
+country_event = {
+	id = secret_diplomacy_Entente.33
+	title = secret_diplomacy_Entente.33.t
+	desc = secret_diplomacy_Entente.33.desc
+	picture = GFX_report_event_rgr_white_emigration
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_in_array = {
+						array = ROOT.npt_rcw_division_recipients
+						value = THIS.id
+					}
+				}
+				if = {
+					limit = { has_government = radical_socialism }
+					ROOT = { add_popularity = { ideology = radical_socialism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = communism }
+					ROOT = { add_popularity = { ideology = communism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = social_democracy }
+					ROOT = { add_popularity = { ideology = social_democracy popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = social_liberalism }
+					ROOT = { add_popularity = { ideology = social_liberalism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = market_liberalism }
+					ROOT = { add_popularity = { ideology = market_liberalism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = conservatism }
+					ROOT = { add_popularity = { ideology = conservatism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = despotism }
+					ROOT = { add_popularity = { ideology = despotism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = authoritarism }
+					ROOT = { add_popularity = { ideology = authoritarism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = fascism }
+					ROOT = { add_popularity = { ideology = fascism popularity = 0.02 } }
+				}
+				if = {
+					limit = { has_government = national_syndicalism }
+					ROOT = { add_popularity = { ideology = national_syndicalism popularity = 0.02 } }
+				}
+				if = {
+					limit = { NOT = { has_country_flag = npt_rcw_intervention_wrapup_sent } }
+					set_country_flag = npt_rcw_intervention_wrapup_sent
+					country_event = { id = secret_diplomacy_Entente.34 }
+				}
+			}
+			clear_array = npt_rcw_division_recipients
+			clear_variable = npt_rcw_division_recipient_count
+			clr_country_flag = npt_rcw_sent_division
+		}
+	}
+	option = {
+		name = secret_diplomacy_Entente.33.a
+	}
+	option = {
+		trigger = {
+			has_stability < 0.6
+			check_variable = { party_popularity@communism > 0.1 }
+			check_variable = { party_popularity@radical_socialism > 0.1 }
+			NOT = { has_government = communism }
+			NOT = { has_government = radical_socialism }
+		}
+		name = secret_diplomacy_Entente.33.b
+		add_timed_idea = {
+			idea = npt_activity_of_russian_legionnaires
+			days = 540
+		}
+	}
+}
+
+# Завершение союзной интервенции
+country_event = {
+	id = secret_diplomacy_Entente.34
+	title = secret_diplomacy_Entente.34.t
+	desc = secret_diplomacy_Entente.34.desc
+	picture = GFX_report_event_together_for_victory
+	is_triggered_only = yes
+	option = {
+		name = secret_diplomacy_Entente.34.a
+		npt_rcw_remove_allied_divisions_effect = yes
+		clr_country_flag = npt_rcw_received_division
+	}
+}
+
+# Разгром экспедиционного корпуса
+country_event = {
+	id = secret_diplomacy_Entente.35
+	title = secret_diplomacy_Entente.35.t
+	desc = secret_diplomacy_Entente.35.desc
+	picture = GFX_report_event_rcw_whites_in_moscow
+	is_triggered_only = yes
+	option = {
+		name = secret_diplomacy_Entente.35.a
+		add_stability = -0.02
+		add_war_support = -0.02
+		add_popularity = {
+			ideology = ROOT
+			popularity = -0.02
+		}
+		add_popularity = {
+			ideology = communism
+			popularity = 0.02
+		}
 	}
 }
 
@@ -7020,6 +7411,30 @@ country_event = {
 						expire = 90
 					}
 				}
+				set_global_flag = league_of_nations_formed
+				set_variable = { var = global.league_of_nations_stability value = 10 }
+				if = {
+					limit = {
+						has_global_flag = european_peace_conference_league_of_nations_military
+					}
+					random_country = {
+						limit = { OR = { tag = ROOT is_in_faction_with = ROOT is_faction_leader = yes } }
+						set_faction_name = league_of_nations_faction
+					}
+					every_country = {
+						limit = { OR = { tag = ROOT is_in_faction_with = ROOT } } # т.е. ивент не получит белогвардейская фракция, приглашённая на конференцию и не являющаяся членом Антанты, однако получит любой член Антанты, даже если он не участвовал в конференциии
+						country_event = { id = versailles.61 days = 3 } # Лига наций как военный альянс
+					}
+				}
+				else_if = {
+					limit = {
+						has_global_flag = european_peace_conference_league_of_nations_arbitrage
+					}
+					every_country = {
+						limit = { has_country_flag = european_peace_conference_member }
+						country_event = { id = versailles.62 days = 3 } # Лига наций как международный арбитраж
+					}
+				}
 			}
 		}
 	}
@@ -7193,7 +7608,6 @@ country_event = {
 	is_triggered_only = yes
 	trigger = {
 		has_country_flag = european_peace_conference_member
-		NOT = { has_global_flag = versailles_hun_vote_resolved }
 		GER = {
 			has_country_leader = {
 				character = GER_Wilhelm_II
@@ -7210,7 +7624,6 @@ country_event = {
 		hidden_effect = {
 			if = {
 				limit = {
-					NOT = { has_global_flag = versailles_hun_vote_resolved }
 					NOT = {
 						any_other_country = {
 							has_country_flag = european_peace_conference_member
@@ -7235,7 +7648,6 @@ country_event = {
 		hidden_effect = {
 			if = {
 				limit = {
-					NOT = { has_global_flag = versailles_hun_vote_resolved }
 					NOT = {
 						any_other_country = {
 							has_country_flag = european_peace_conference_member
@@ -7260,7 +7672,6 @@ country_event = {
 		hidden_effect = {
 			if = {
 				limit = {
-					NOT = { has_global_flag = versailles_hun_vote_resolved }
 					NOT = {
 						any_other_country = {
 							has_country_flag = european_peace_conference_member
@@ -7284,57 +7695,47 @@ country_event = {
 	hidden = yes
 	immediate = {
 		if = {
-			limit = { NOT = { has_global_flag = versailles_hun_vote_resolved } }
-			set_global_flag = versailles_hun_vote_resolved
-			if = {
-				limit = {
-					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_keep }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_abdicate } }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_republic } }
+			limit = {
+				OR = {
+					AND = {
+						var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_republic }
+						NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_abdicate } }
+						NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_keep } }
+					}
+					AND = {
+						check_variable = { global.european_peace_conference_hun_vote_republic > global.european_peace_conference_hun_vote_abdicate }
+						check_variable = { global.european_peace_conference_hun_vote_republic > global.european_peace_conference_hun_vote_keep }
+					}
 				}
-				GER = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
 			}
-			else_if = {
-				limit = {
-					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_republic }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_abdicate } }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_keep } }
+			GER = { country_event = versailles.55 } #Антанта против монархии
+		}
+		else_if = {
+			limit = {
+				OR = {
+					AND = {
+						var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_keep }
+						NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_abdicate } }
+						NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_republic } }
+					}
+					AND = {
+						check_variable = { global.european_peace_conference_hun_vote_keep > global.european_peace_conference_hun_vote_abdicate }
+						check_variable = { global.european_peace_conference_hun_vote_keep > global.european_peace_conference_hun_vote_republic }
+					}
 				}
-				GER = { country_event = versailles.55 } #Антанта против монархии
 			}
-			else_if = {
-				limit = {
-					var:european_peace_conference_host = { has_country_flag = european_peace_conference_hun_vote_abdicate }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_abdicate < global.european_peace_conference_hun_vote_keep } }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_abdicate < global.european_peace_conference_hun_vote_republic } }
-				}
-				GER = { country_event = versailles.56 } #Антанта требует отречения
-			}
-			else_if = {
-				limit = {
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_abdicate } }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_keep < global.european_peace_conference_hun_vote_republic } }
-				}
-				GER = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
-			}
-			else_if = {
-				limit = {
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_abdicate } }
-					NOT = { check_variable = { global.european_peace_conference_hun_vote_republic < global.european_peace_conference_hun_vote_keep } }
-				}
-				GER = { country_event = versailles.55 } #Антанта против монархии
-			}
-			else = {
-				GER = { country_event = versailles.56 } #Антанта требует отречения
-			}
-			clear_variable = global.european_peace_conference_hun_vote_abdicate
-			clear_variable = global.european_peace_conference_hun_vote_republic
-			clear_variable = global.european_peace_conference_hun_vote_keep
-			every_possible_country = {
-				clr_country_flag = european_peace_conference_hun_vote_abdicate
-				clr_country_flag = european_peace_conference_hun_vote_republic
-				clr_country_flag = european_peace_conference_hun_vote_keep
-			}
+			GER = { country_event = versailles.54 } #Антанта одобряет Вильгельма II
+		}
+		else = {
+			GER = { country_event = versailles.56 } #Антанта требует отречения
+		}
+		clear_variable = global.european_peace_conference_hun_vote_abdicate
+		clear_variable = global.european_peace_conference_hun_vote_republic
+		clear_variable = global.european_peace_conference_hun_vote_keep
+		every_possible_country = {
+			clr_country_flag = european_peace_conference_hun_vote_abdicate
+			clr_country_flag = european_peace_conference_hun_vote_republic
+			clr_country_flag = european_peace_conference_hun_vote_keep
 		}
 	}
 }
@@ -7561,6 +7962,54 @@ country_event = {
 			}
 		}
 		news_event = { id = news_versailles.22 days = 1 } #Отречение Вильгельма II
+	}
+}
+
+# Лига наций как военный альянс
+country_event = {
+	id = versailles.61
+	title = versailles.61.t
+	desc = versailles.61.desc
+	picture = GFX_report_event_league_nations_question
+	is_triggered_only = yes
+	option = {
+		name = versailles.61.a
+		custom_effect_tooltip = league_of_nations_renamed_tt
+		add_ideas = league_of_nations_member_idea
+		add_ideas = peacekeeping_law
+		ai_chance = {
+			factor = 50
+		}
+	}
+	option = {
+		name = versailles.61.b
+		custom_effect_tooltip = league_of_nations_renamed_tt
+		leave_faction = yes
+		ai_chance = {
+			factor = 50
+		}
+	}
+}
+
+# Лига наций как международный арбитраж
+country_event = {
+	id = versailles.62
+	title = versailles.62.t
+	desc = versailles.62.desc
+	picture = GFX_report_event_league_nations_question
+	is_triggered_only = yes
+	option = {
+		name = versailles.62.a
+		add_ideas = league_of_nations_member_idea
+		ai_chance = {
+			factor = 50
+		}
+	}
+	option = {
+		name = versailles.62.b
+		ai_chance = {
+			factor = 50
+		}
 	}
 }
 

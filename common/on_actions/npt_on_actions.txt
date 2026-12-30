@@ -44,6 +44,7 @@ on_actions = {
 	on_startup = {
 		effect = {
 			set_variable = { global.RUS_devastation = 0 }
+			set_variable = { var = global.league_of_nations_stability value = 10 }
 			random_country = {
 				country_event = { id = rcw_g.32 days = 7 }
 			}
@@ -742,6 +743,53 @@ on_actions = {
 			}
 
 	# ROOT is capitulated country, FROM is winner
+			if = {
+				limit = {
+					NOT = { has_global_flag = RUS_civil_war_over }
+					has_global_flag = npt_anti_bolshevik_crusade
+					OR = {
+						tag = RSR
+						AND = {
+							OR = { tag = RUS tag = SOV }
+							has_country_flag = RUS_Oktober_revolution_fired
+						}
+					}
+				}
+				every_country = {
+					limit = {
+						has_country_flag = npt_rcw_sent_division
+						check_variable = { npt_rcw_division_recipient_count > 0 }
+					}
+					country_event = { id = secret_diplomacy_Entente.33 }
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_global_flag = RUS_civil_war_over }
+					has_country_flag = npt_rcw_received_division
+					NOT = { has_country_flag = npt_rcw_intervention_wrapup_sent }
+				}
+				npt_rcw_remove_allied_divisions_effect = yes
+				every_country = {
+					limit = {
+						has_country_flag = npt_rcw_sent_division
+						is_in_array = {
+							array = npt_rcw_division_recipients
+							value = ROOT.id
+						}
+					}
+					remove_from_array = { npt_rcw_division_recipients = ROOT.id }
+					subtract_from_variable = { npt_rcw_division_recipient_count = 1 }
+					if = {
+						limit = { check_variable = { npt_rcw_division_recipient_count < 1 } }
+						set_variable = { npt_rcw_division_recipient_count = 0 }
+						clr_country_flag = npt_rcw_sent_division
+					}
+					country_event = { id = secret_diplomacy_Entente.35 }
+				}
+				clr_country_flag = npt_rcw_received_division
+				set_country_flag = npt_rcw_intervention_wrapup_sent
+			}
 			
 			# Скрипт, отвечающий за разделение капитулирующей страны
 			if = {
