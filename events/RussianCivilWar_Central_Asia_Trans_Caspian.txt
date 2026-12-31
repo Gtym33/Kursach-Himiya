@@ -723,7 +723,7 @@ country_event = {
 		}
 
 	}
-	# переговоры с британцами
+	# Закаспийская делегация
 	country_event = {
 		id = rcw_catc.111
 		title = rcw_catc.111.t
@@ -735,39 +735,47 @@ country_event = {
 		fire_only_once = yes
 		option = {
 			name = rcw_catc.111.a
-			ENG = {
-				country_event = {
-					id = rcw_catc.112
-					days = 1
+			FROM = { country_event = { id = rcw_catc.112 days = 1 } }
+			ai_chance = {
+				factor = 1
+				modifier = {
+					factor = 0
+					is_historical_focus_on = yes
 				}
+				modifier = { factor = 0 has_opinion = { target = FROM value > 0 } }
+			}
+		}
+		option = {
+			name = rcw_catc.111.b
+			FROM = { set_country_flag = CPG_ENG_negotiations_yes country_event = { id = rcw_catc.112 days = 1 } }
+			ai_chance = {
+				factor = 1
+				modifier = { factor = 10 has_opinion = { target = FROM value > -10 } }
+				modifier = { factor = 5 has_opinion = { target = FROM value > -30 } }
+				modifier = { factor = 4 has_opinion = { target = FROM value > -50 } }
+				modifier = { factor = 2 has_opinion = { target = FROM value > -80 } }
 			}
 		}
 	}
-	# английские раздумья
+	# Согласие или отказ Англии (Итоги переговоров)
 	country_event = {
 		id = rcw_catc.112
 		title = rcw_catc.112.t
-		desc = rcw_catc.112.d
-		picture = GFX_report_event_generic_sign_treaty1
-		is_triggered_only = yes 
-		fire_only_once = yes
-		option = {
-			name = rcw_catc.112.a
-			CPG = {
-				country_event = rcw_catc.113
-			}
+		desc = {
+			text = rcw_catc.112.desc
+			trigger = { has_country_flag = CPG_ENG_negotiations_yes }
 		}
-	}
-	#итог
-	country_event = {
-		id = rcw_catc.113
-		title = rcw_catc.113.t
-		desc = rcw_catc.113.d
-		is_triggered_only = yes 
+		desc = {
+			text = rcw_catc.112.desc_1
+			trigger = { NOT = { has_country_flag = CPG_ENG_negotiations_yes } }
+		}
+		is_triggered_only = yes
 		fire_only_once = yes
 		picture = GFX_report_event_generic_sign_treaty1
 		option = {
-			name = rcw_catc.113.a
+			trigger = { has_country_flag = CPG_ENG_negotiations_yes }
+			name = rcw_catc.112.a #Согласие
+			clr_country_flag = CPG_ENG_negotiations_yes
 			set_country_flag = cpg_accses_to_british
 			custom_effect_tooltip = CPG_pomosh_yes
 			add_popularity = {
@@ -776,14 +784,39 @@ country_event = {
 			}
 		}
 		option = {
-			name = rcw_catc.113.b
+			trigger = { has_country_flag = CPG_ENG_negotiations_yes }
+			name = rcw_catc.112.b #Отказ
+			clr_country_flag = CPG_ENG_negotiations_yes
+			FROM = { country_event = rcw_catc.113 }
 			custom_effect_tooltip = CPG_effect_minus
 			custom_effect_tooltip = CPG_pomosh_no
-			SPG_set_buz_faction_values = yes
+			CPG_set_buz_faction_values = yes
+			CPG_eng_vliyanie_eff = yes
+			CPG_reshenie_2_effect = yes
+		}
+		option = {
+			trigger = { NOT = { has_country_flag = CPG_ENG_negotiations_yes } }
+			name = rcw_catc.112.c
+			custom_effect_tooltip = CPG_effect_minus
+			custom_effect_tooltip = CPG_pomosh_no
+			CPG_set_buz_faction_values = yes
 			CPG_eng_vliyanie_eff = yes
 			CPG_reshenie_2_effect = yes
 		}
 	}
+	# Отказ Закаспия
+	country_event = {
+		id = rcw_catc.113
+		title = rcw_catc.113.t
+		desc = rcw_catc.113.desc
+		picture = GFX_report_event_generic_sign_treaty1
+		is_triggered_only = yes 
+		fire_only_once = yes
+		option = {
+			name = rcw_catc.113.a
+		}
+	}
+
 	#союз с бухарой
 	country_event = {
 		id = rcw_catc.114
@@ -1613,7 +1646,7 @@ country_event = {
 		name = rcw_catc.136.a
 		add_ideas = CPG_econom_sotr_eng
 		custom_effect_tooltip = CPG_effect_plus
-		SPG_set_buz_faction_values = yes
+		CPG_set_buz_faction_values = yes
 		CPG_eng_vliyanie_eff = yes
 		CPG_reshenie_1_effect = yes
 		set_country_flag = CPG_econom_sotr
@@ -2252,7 +2285,7 @@ country_event = { #Англия требует жестких мер
 	option = {
 		name = rcw_catc.160.b
 		custom_effect_tooltip = CPG_effect_minus
-		SPG_set_buz_faction_values = yes
+		CPG_set_buz_faction_values = yes
 		CPG_eng_vliyanie_eff = yes
 		CPG_reshenie_2_effect = yes
 		add_war_support = -0.05
@@ -2329,7 +2362,7 @@ country_event = { #Наше влияние в Закаспийской обла�
 		name = rcw_catc.162.b
 		CPG = {
 			custom_effect_tooltip = CPG_effect_minus
-			SPG_set_buz_faction_values = yes
+			CPG_set_buz_faction_values = yes
 			CPG_eng_vliyanie_eff = yes
 			CPG_reshenie_2_effect = yes
 		}
@@ -2581,7 +2614,7 @@ country_event = {
 			set_variable = { global.RUS_credit_pay = 0 }
 		}
 		add_to_variable = { global.RUS_credit_pay = 0.25 }
-		SPG_set_buz_faction_values = yes
+		CPG_set_buz_faction_values = yes
 		CPG_eng_vliyanie_eff = yes
 		CPG_reshenie_0_05_effect = yes
 	}
@@ -2602,7 +2635,7 @@ country_event = {
 		name = rcw.243.b #Действительно крупные деньги обеспечат победу
 		add_political_power = 30
 		add_ideas = Entente_credit_for_Russia_ENG
-		SPG_set_buz_faction_values = yes
+		CPG_set_buz_faction_values = yes
 		CPG_eng_vliyanie_eff = yes
 		CPG_reshenie_0_05_effect = yes
 		if = {
