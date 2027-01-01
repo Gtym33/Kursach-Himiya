@@ -1992,33 +1992,18 @@ country_event = {
 	option = {
 		name = turkey.40.a
 		FROM = {
-			OVERLORD = {
-				end_puppet = FROM
-			}
-			if = {
-				limit = { is_faction_leader = yes }
-				dismantle_faction = yes
-			}
+			if = { limit = { is_subject = yes } OVERLORD = { end_puppet = PREV } }
+			if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
 			leave_faction = yes
-			every_country = {
-				limit = {
-					has_war_with = AFG
-					NOT = {
-						tag = RAJ
-						tag = ENG
-						is_in_faction_with = ENG
-					}
-				}
-				white_peace = AFG
-			}
-			if = {
-				limit = { TUR = { is_in_faction_with = GER } }
-				GER = { add_to_faction = AFG }
-			}
 			remove_ideas = AFG_English-Afghan_1905_idea
-			inherit_technology = TUR
-			subjecting_script_with_transfer_parties_semi_independent = yes
+			hidden_effect = {
+				every_country = {
+					limit = { OR = { tag = ROOT is_in_faction_with = ROOT is_subject_of = ROOT } has_war_with = FROM }
+					FROM = { white_peace = PREV }
+				}
+			}
 		}
+		ROOT = { FROM = { subjecting_script_with_transfer_parties_semi_independent_without_puppet_wars = yes } }
 	}
 }
 
@@ -2112,9 +2097,7 @@ country_event = {
 	option = {
 		name = turkey.42.a
 		effect_tooltip = {
-			TUR = {
-				add_to_faction = AFG
-			}
+			TUR = { add_to_faction = AFG }
 		}
 		TUR = { country_event = turkey.43 }
 	}
@@ -2139,33 +2122,20 @@ country_event = {
 	option = {
 		name = turkey.43.a
 		FROM = {
-			OVERLORD = {
-				end_puppet = FROM
-			}
-			if = {
-				limit = { is_faction_leader = yes }
-				dismantle_faction = yes
-			}
+			if = { limit = { is_subject = yes } OVERLORD = { end_puppet = PREV } }
+			if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
 			leave_faction = yes
-			every_country = {
-				limit = {
-					has_war_with = AFG
-					NOT = {
-						tag = RAJ
-						tag = ENG
-						is_in_faction_with = ENG
-					}
-				}
-				white_peace = AFG
-			}
-			if = {
-				limit = { TUR = { is_in_faction_with = GER } }
-				GER = { add_to_faction = AFG }
-			}
-			#else = {
-				#TUR = { add_to_faction = AFG }
-			#}
 			remove_ideas = AFG_English-Afghan_1905_idea
+			hidden_effect = {
+				every_country = {
+					limit = { OR = { tag = ROOT is_in_faction_with = ROOT is_subject_of = ROOT } has_war_with = FROM }
+					FROM = { white_peace = PREV }
+				}
+			}
+			random_other_country = {
+				limit = { OR = { tag = ROOT is_in_faction_with = ROOT } is_faction_leader = yes }
+				add_to_faction = AFG
+			}
 		}
 	}
 }
@@ -2560,36 +2530,43 @@ country_event = {
 	
 	option = {
 		name = turkey.53.a
-		if = {
-			limit = { PER = { exists = yes is_subject = yes } }
-			OVERLORD = {
-				end_puppet = PER
+		PER = {
+			if = { limit = { is_subject = yes } OVERLORD = { end_puppet = PREV } }
+			if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
+			leave_faction = yes
+			hidden_effect = {
+				every_country = {
+					limit = { OR = { tag = ROOT is_in_faction_with = ROOT is_subject_of = ROOT } has_war_with = PER }
+					PER = { white_peace = PREV }
+				}
 			}
 		}
-		PER = {
-			leave_faction = yes
+		ROOT = { PER = { subjecting_script_with_transfer_parties_semi_independent_without_puppet_wars = yes } }
+		RUS = {
+			if = {
+				limit = { has_country_flag = RUS_occupated_PER_WWI has_war_with = ROOT }
+				every_owned_state = {
+					limit = { is_core_of = PER NOT = { is_core_of = PREV } }
+					set_state_owner_to = PER
+				}
+				clr_country_flag = RUS_occupated_PER_WWI
+			}
 		}
-		every_country = {
-			limit = { has_war_with = PER }
-			white_peace = PER
+		ENG = {
+			if = {
+				limit = { has_country_flag = ENG_occupated_PER_WWI has_war_with = ROOT }
+				every_owned_state = {
+					limit = { is_core_of = PER NOT = { is_core_of = PREV } }
+					set_state_owner_to = PER
+				}
+				clr_country_flag = ENG_occupated_PER_WWI
+			}
 		}
 		if = {
 			limit = { has_country_flag = TUR_course_on_unite_Iran }
 			every_state = {
-				limit = {
-					is_core_of = PER
-				}
-				remove_claim_by = TUR
-			}
-			every_state = {
-				limit = {
-					OR = {
-						is_core_of = PER
-						is_claimed_by = PER
-					}
-					is_controlled_by = TUR
-				}
-				PER = { transfer_state = PREV }
+				limit = { is_core_of = PER }
+				remove_claim_by = ROOT
 			}
 		}
 		else_if = {
@@ -2598,34 +2575,13 @@ country_event = {
 				limit = {
 					is_core_of = PER
 					NOT = {
-						OR = {
-							is_core_of = QAS
-							is_core_of = KHU
-							is_core_of = AZR
-						}
+						is_core_of = QAS
+						is_core_of = KHU
+						is_core_of = AZR
 					}
 				}
-				remove_claim_by = TUR
+				remove_claim_by = ROOT
 			}
-			every_state = {
-				limit = {
-					OR = {
-						is_core_of = PER
-						NOT = {
-							OR = {
-								is_core_of = QAS
-								is_core_of = KHU
-								is_core_of = AZR
-							}
-						}
-					}
-					is_controlled_by = TUR
-				}
-				PER = { transfer_state = PREV }
-			}
-		}
-		PER = {
-			subjecting_script_with_transfer_parties_semi_independent = yes
 		}
 	}
 }
@@ -2857,12 +2813,7 @@ country_event = {
 			}
 		}
 		else = {
-			if = {
-				limit = { TUN = { is_subject_of = TUR } }
-				OVERLORD = {
-					end_puppet = TUN
-				}
-			}
+			TUN = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
 		}
 		if = {
 			limit = { controls_state = 656 }
@@ -2912,12 +2863,7 @@ country_event = {
 				TUR = { transfer_state = PREV }
 			}
 		}
-		if = {
-			limit = { AFG = { is_subject_of = TUR } }
-			OVERLORD = {
-				end_puppet = AFG
-			}
-		}
+		AFG = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
 		if = {
 			limit = { controls_state = 412 QAS = { NOT = { is_puppet_of = TUR } } }
 			every_state = {
@@ -2931,28 +2877,11 @@ country_event = {
 			}
 		}
 		if = {
-			limit = { RUS = { is_in_faction_with = FRA } KHI = { is_subject_of = TUR } }
-			OVERLORD = {
-				end_puppet = KHI
-			}
-		}
-		if = {
-			limit = { RUS = { is_in_faction_with = FRA } BUK = { is_subject_of = TUR } }
-			OVERLORD = {
-				end_puppet = BUK
-			}
-		}
-		if = {
-			limit = { RUS = { is_in_faction_with = FRA } KAZ = { is_subject_of = TUR } }
-			OVERLORD = {
-				end_puppet = KAZ
-			}
-		}
-		if = {
-			limit = { RUS = { is_in_faction_with = FRA } CRI = { is_subject_of = TUR } }
-			OVERLORD = {
-				end_puppet = CRI
-			}
+			limit = { RUS = { is_in_faction_with = FRA } }
+			KHI = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
+			BUK = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
+			KAZ = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
+			CRI = { if = { limit = { is_subject_of = TUR } OVERLORD = { end_puppet = PREV } } }
 		}
 		if = {
 			limit = {
